@@ -26,3 +26,11 @@ Les maquettes V0.x intermédiaires et le dossier de cadrage sont conservés dans
 - Un joueur ne rejoue jamais une donne déjà vue ; les enchères restent libres.
 - Comparaison à poste égal (même main, même rôle) avec un % de topage.
 - Limite de la maquette : vivier et profils stockés dans le navigateur (pas encore de serveur) ; une dizaine de donnes témoins par table sont fournies pour tester.
+
+## V1.3 bêta — retours des testeurs
+
+- Couleur appelée affichée comme symbole, sans fausse carte ; croix des résultats et sortie de partie avec confirmation.
+- Bouton 🃏 « Agrandir ma main » : grille défilante avec noms lisibles et sélection tactile des cartes.
+- Duplicate : chaque joueur reçoit la main du preneur initial, avec rotation des sièges et du donneur ; comparaison locale dans le même rôle. Les anciennes donnes dont le siège du preneur ne peut être établi sont masquées sans suppression.
+- Les enchères restent libres : recevoir la main du preneur initial ne garantit pas de devenir preneur au rejeu.
+- Les scores restent locaux au navigateur, incluent éventuellement des bots et ne constituent pas un classement FFT officiel. Tests sur téléphone réel et validation de Marc/Véronique nécessaires ; aucun serveur ni multijoueur.
