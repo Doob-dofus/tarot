@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Tarot du Club — V1.2 · 3 / 4 / 5 joueurs</title>
+<title>Tarot du Club — V1.3 bêta · 3 / 4 / 5 joueurs</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -55,6 +55,17 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
 .mode-card .big{font-size:54px; font-weight:700; color:var(--accent);}
 .mode-card .t{font-size:20px; font-weight:700; margin:6px 0 4px;}
 .mode-card .d{font-size:14px; color:#6a5a45; line-height:1.35;}
+/* Fermer les résultats revient au choix de table. */
+.score-panel{position:relative;} .score-close{position:absolute;top:10px;right:10px;width:38px;height:38px;background:#b72f23;color:white;font-size:23px;font-weight:700;}
+.score-panel h2{padding-right:42px;}
+.score-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+.score-actions .cta{flex:1 1 125px;padding:10px 12px;font-size:16px !important;}
+/* Lecture de la main : cartes plus lisibles et défilement tactile. */
+.hand-panel{width:min(960px,96vw);max-height:94vh !important;}
+.hand-large{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px;margin:12px 0;}
+.hand-large button{background:#efe5d2;padding:8px;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:700;color:var(--ink);}
+.hand-large button:disabled{opacity:.72;cursor:default;}
+.hand-large .card{--card-w:100px;--card-h:145px;}
 /* ---- Table ---- */
 #screen-table{justify-content:flex-start;}
 #table-wrap{position:absolute; inset:0;}
@@ -179,6 +190,8 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
 .seat .called-mini{position:absolute; top:0; left:calc(50% + var(--av)*.55); width:34px; height:48px; border-radius:5px; background:#fff;
   border:2px solid #ff8a1f; box-shadow:0 3px 8px rgba(0,0,0,.45); display:flex; flex-direction:column; align-items:center; justify-content:center;
   font-weight:800; line-height:1; transform:rotate(8deg);}
+.seat .called-suit{position:absolute;top:0;left:calc(50% + var(--av)*.55);font-size:25px;font-weight:800;text-shadow:0 1px 3px #fff,0 0 5px #fff;}
+.seat .called-suit.red{color:#b00000;} .seat .called-suit.black{color:#111;}
 .seat .called-mini b{font-size:17px;} .seat .called-mini span{font-size:18px;}
 .seat .called-mini.red{color:#d10a0a;} .seat .called-mini.black{color:#000;}
 .card{border:1.5px solid #3b3227; box-shadow:0 2px 7px rgba(0,0,0,.45); border-radius:calc(var(--card-w)*.11);}
@@ -233,7 +246,7 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
 <div id="app">
   <!-- ÉCRAN 1 : PROFIL -->
   <div id="screen-profile" class="screen">
-    <h1 class="logo">🃏 Tarot du Club<small>maquette V1.2 · 3 / 4 / 5 joueurs · duplicate</small></h1>
+    <h1 class="logo">🃏 Tarot du Club<small>maquette V1.3 bêta · 3 / 4 / 5 joueurs · duplicate</small></h1>
     <div class="panel">
       <h2>Ton profil</h2>
       <div class="field"><label>Profils sur ce navigateur</label><div id="profiles-row"></div></div>
@@ -298,6 +311,7 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
         <div id="my-card"><div class="nm" id="my-name">Moi</div><div id="my-score">Marque : 0</div></div>
       </div>
       <div id="topbar">
+        <button class="top-btn" id="btn-hand" title="Agrandir ma main" aria-label="Agrandir ma main">🃏</button>
         <button class="top-btn" id="btn-home" title="Changer de table">🏠</button>
         <button class="top-btn" id="btn-pause" title="Pause / réglages">⏸</button>
         <button class="top-btn" id="btn-stats" title="Mes statistiques">📊</button>
@@ -315,6 +329,14 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
   <div id="rotate-hint"><div style="font-size:56px;">📱↻</div><div>Tourne ton téléphone en <b>paysage</b> pour jouer confortablement.</div>
     <button class="cta secondary" onclick="this.parentNode.classList.add('dismissed')">Continuer quand même</button></div>
 
+  <div class="overlay" id="hand-overlay" hidden>
+    <div class="panel hand-panel">
+      <h2>🃏 Ma main en grand</h2>
+      <p class="small-note">Touchez une carte pour la jouer ou la sélectionner quand c’est votre tour.</p>
+      <div id="hand-large" class="hand-large"></div>
+      <button class="cta secondary" id="btn-hand-close" style="font-size:17px;">Retour à la table</button>
+    </div>
+  </div>
   <div class="overlay" id="pause-overlay" hidden>
     <div class="panel">
       <h2>⏸ Pause</h2>
@@ -330,7 +352,7 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
       </div>
       <div style="display:flex; gap:10px; margin-top:16px;">
         <button class="cta" id="btn-resume" style="font-size:18px;">Reprendre</button>
-        <button class="cta secondary" id="btn-quit" style="font-size:18px;">Changer de table</button>
+        <button class="cta secondary" id="btn-quit" style="font-size:18px;">Quitter la partie</button>
       </div>
     </div>
   </div>
@@ -363,10 +385,11 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
   </div>
 
   <div class="overlay" id="score-overlay" hidden>
-    <div class="panel">
+    <div class="panel score-panel">
+      <button id="btn-score-close" class="score-close" aria-label="Fermer les résultats et quitter la table" title="Fermer les résultats et quitter la table">✕</button>
       <h2 id="score-title">Fin de la donne</h2>
       <div id="score-detail"></div>
-      <div style="display:flex; gap:10px; margin-top:16px;">
+      <div class="score-actions">
         <button class="cta" id="btn-next-deal" style="font-size:19px;">Donne suivante →</button>
         <button class="cta secondary" id="btn-next-dup" style="font-size:19px;">🏆 Duplicate</button>
         <button class="cta secondary" id="btn-score-quit" style="font-size:19px;">Changer de table</button>
@@ -386,8 +409,8 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
   </div>
 </div>
 <script>
-// V1.2 : code découpé en plusieurs fichiers (limite d'envoi), réassemblé puis exécuté d'un seul bloc
-(async()=>{const f=["v1.2/part1.js", "v1.2/part2.js", "v1.2/part3.js"];try{const t=await Promise.all(f.map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.text()})));const sc=document.createElement('script');sc.text=t.join('');document.body.appendChild(sc);}catch(e){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;top:40%;width:100%;text-align:center;color:#fff;font:18px sans-serif">Chargement impossible ('+e.message+'). Recharge la page.</p>');}})();
+// Rassembler les segments afin que le navigateur exécute un seul script.
+(async()=>{const f=["v1.3/part1.js","v1.3/part2.js","v1.3/part3.js","v1.3/part4.js"];try{const t=await Promise.all(f.map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.text()})));const sc=document.createElement('script');sc.text=t.join('');document.body.appendChild(sc);}catch(e){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;top:40%;width:100%;text-align:center;color:#fff;font:18px sans-serif">Chargement impossible. Recharge la page.</p>');}})();
 </script>
 </body>
 </html>
