@@ -468,6 +468,7 @@ async function newDeal(dup=null){
   G.called=null; G.partner=-1; G.partnerKnown=false; G.alone=false;
   G.trick=[]; G.tricksWon=G.players.map(()=>[]); G.ecart=[];
   G.petitAuBout=null; G.poignees={}; G.discardSel=new Set(); G._excuseSwap=[]; G.trickNo=0;
+  G.trickWinners=[]; G.petitTrick=null; G.excuseWins=false; // gagnant de chaque pli, pli du Petit, chelem fini par l'Excuse
   G.dup=dup; G.rec=null;
   const cfg=CFG[G.n];
   let hands, chienCards;
