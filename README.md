@@ -8,6 +8,19 @@ Application mobile de tarot français (projet en cadrage) — règles officielle
 
 Publié via GitHub Pages : <https://doob-dofus.github.io/tarot/>
 
+## Accueil et sous-menus
+
+L'application s'ouvre sur une page d'accueil. Les pages sont décrites dans `menu/menu.js` (objet `PAGES`) et mises en forme dans `menu/menu.css` ; les écrans du jeu restent dans `v1.3/`.
+
+- **Profil** : créer / modifier, statistiques, avatars
+- **Acheter** : tarocoins, avatars, tables et dos de cartes, articles
+- **Jouer** : à 3, 4 ou 5 (une donne avec choix de la mise, duplicate, club, concours du jour, concours de la semaine), tutoriel
+- **À savoir** : débuter, règles, probabilités, aide, contacter
+- **Promotions** : promo du jour, jetons journaliers, tentez votre chance
+- **Paramètres** et **CGU** en bas de l'accueil
+
+Les pages marquées « Bientôt » ou « À rédiger » sont des coquilles. Les tarocoins (monnaie du club : gagnés en jouant ou achetés, misés pour jouer) y sont présentés sans montant, et rien n'est encore débité.
+
 ## Versions
 
 | Version | Fichier | Contenu |
