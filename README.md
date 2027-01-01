@@ -63,3 +63,12 @@ Les maquettes V0.x intermédiaires et le dossier de cadrage sont conservés dans
 - Cartes : vraies images pour tout le jeu, source et licence dans `cartes/SOURCE.md`.
 - Quitter une donne arrête maintenant réellement les bots de cette donne.
 - Les résultats de duplicate enregistrés avant cette correction gardent l'ancien calcul.
+
+## Lisibilité des parties (retours de Marc et Véronique, 1er janvier 2027)
+
+- Historique : chaque carte est écrite (« Karim joue le 7 de cœur »), le panneau défile pour relire la donne (`logPlayer` et `cardPhrase` dans `v1.3/part2.js`).
+- Couronne rouge du preneur au-dessus de son avatar ; la couleur se change avec `--couronne` dans `index.html`.
+- Chien étalé 3 secondes en Petite et en Garde, quelle que soit la vitesse de jeu ; il reste caché en Garde sans et en Garde contre.
+- Joueur attendu : halo animé et nom sur fond doré, y compris pendant l'appel et l'écart.
+- Probabilités : « 16 figures, dont 4 Rois » ; les moyennes du panneau ❓ de la table sont alignées sur celles de la page « À savoir ».
+- Petit au bout vérifié à 3, 4 et 5 joueurs pour les quatre contrats : 10 × 1, 2, 4 ou 6, au camp du dernier pli. Le détail du calcul est affiché en fin de donne.

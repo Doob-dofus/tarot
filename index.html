@@ -149,8 +149,11 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
 .badge{display:inline-block; padding:1px 9px; border-radius:9px; font-weight:700; font-size:13px; color:#fff;}
 .badge.petite{background:#d4a017;} .badge.garde{background:#e07b39;} .badge.gs{background:#c0392b;} .badge.gc{background:#7b2d26;}
 .badge.defense{background:var(--blue);} .badge.appele{background:#7d5ba6;}
-#journal{flex:1; min-height:60px; background:rgba(43,33,24,.6); border-radius:12px; padding:8px 10px; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; gap:3px; border:1px solid rgba(232,198,106,.4);}
-#journal .ev{color:#f3ead9; font-size:13px; line-height:1.25; opacity:.55;}
+#journal{flex:1; min-height:60px; background:rgba(43,33,24,.6); border-radius:12px; padding:8px 10px; overflow:hidden auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:rgba(232,198,106,.5) transparent; display:flex; flex-direction:column; gap:3px; border:1px solid rgba(232,198,106,.4);}
+#journal .ev:first-child{margin-top:auto;} /* en bas tant que la liste est courte, sans bloquer le défilement */
+#journal .ev{color:#f3ead9; font-size:13px; line-height:1.25; opacity:.8; flex:none;}
+#journal .ev.pli{color:var(--brass); opacity:1; padding-bottom:4px; margin-bottom:2px; border-bottom:1px solid rgba(232,198,106,.3);}
+#journal .ev.titre{color:var(--brass); opacity:1; font-weight:700;}
 #journal .ev:last-child{opacity:1; font-weight:600;}
 #my-card{background:var(--paper); border-radius:12px; padding:8px 10px; border:2px solid var(--brass); font-size:14px; text-align:center; box-shadow:0 6px 18px rgba(0,0,0,.3);}
 #my-card .nm{font-weight:700; font-size:16px;}
@@ -189,7 +192,16 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
   border-width:8px; box-shadow:0 0 0 12px var(--wood-dark), 0 14px 34px rgba(0,0,0,.5), inset 0 0 80px rgba(0,0,0,.3);}
 .seat .avatar{width:var(--av); height:var(--av); font-size:calc(var(--av)*.52);}
 .seat.taker .avatar{border-color:#ff8a1f; box-shadow:0 0 0 3px #ff8a1f, 0 4px 14px rgba(0,0,0,.45);}
-.seat.active .avatar{box-shadow:0 0 0 4px #fff, 0 0 24px 8px var(--brass);}
+.seat .role-crown.preneur{--couronne:#d3122a; bottom:auto; right:auto; left:50%; top:calc(var(--av)*-.46); width:calc(var(--av)*.95); transform:translateX(-50%); line-height:0; z-index:2; filter:drop-shadow(0 2px 3px rgba(0,0,0,.6));}
+.role-crown svg{width:100%; overflow:visible; fill:var(--couronne); stroke:#fff; stroke-width:2.2; stroke-linejoin:round; paint-order:stroke;}
+.role-crown .bande{stroke:#ffd75e; stroke-width:3;} .role-crown circle{fill:#ffd75e; stroke-width:1.4;}
+/* Joueur attendu : halo qui bat et nom sur fond doré */
+.seat.active{z-index:7;}
+.seat.active .avatar{box-shadow:0 0 0 4px #fff, 0 0 0 9px var(--brass), 0 0 30px 14px var(--brass); animation:attendu 1.1s ease-in-out infinite alternate;}
+.seat .nm,.seat .role-tag{position:relative; z-index:3;} /* au-dessus du halo */
+.seat.active .nm{transform:translateY(6px); background:var(--brass); color:var(--ink); text-shadow:none; font-weight:800;}
+@keyframes attendu{from{transform:scale(1);} to{transform:scale(1.13); box-shadow:0 0 0 4px #fff, 0 0 0 11px var(--brass), 0 0 44px 22px var(--brass);}}
+@media (prefers-reduced-motion:reduce){ .seat.active .avatar{animation:none; transform:scale(1.1);} }
 .seat .role-tag{font-size:12px; font-weight:800; color:#fff; padding:1px 9px; border-radius:9px; white-space:nowrap; box-shadow:0 2px 6px rgba(0,0,0,.35);}
 .role-tag.petite{background:#c99300;} .role-tag.garde{background:#e0661f;} .role-tag.gs{background:#c0392b;} .role-tag.gc{background:#7b2d26;}
 .seat .called-mini{position:absolute; top:0; left:calc(50% + var(--av)*.55); width:34px; height:48px; border-radius:5px; background:#fff;
@@ -244,7 +256,7 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
   #rotate-hint:not(.dismissed){display:flex; position:fixed; inset:0; z-index:200; background:rgba(20,14,8,.92); color:#fdf3d8;
     flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; padding:24px; font-size:20px;}
 }
-@media (max-height:520px){ .top-btn{width:36px; height:36px; font-size:16px;} #donne-panel{font-size:12px; padding:6px 8px;} #journal .ev{font-size:11px;} #my-card{font-size:12px; padding:4px 6px;} #bell{font-size:13px; padding:5px 10px;} .bid-btn{font-size:14px; padding:6px 10px;} }
+@media (max-height:520px){ .top-btn{width:36px; height:36px; font-size:16px;} #donne-panel{font-size:12px; padding:6px 8px;} #journal .ev{font-size:11px;} #my-card{font-size:12px; padding:3px 8px; display:flex; justify-content:space-between; align-items:center;} #my-card .nm{font-size:13px;} #journal{padding:5px 8px;} #bell{font-size:13px; padding:5px 10px;} .bid-btn{font-size:14px; padding:6px 10px;} }
 </style>
 <link rel="stylesheet" href="menu/menu.css">
 <link rel="stylesheet" href="v1.3/scene.css">
@@ -387,7 +399,7 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
     <div class="panel">
       <h2>❓ Probabilités — repères</h2>
       <h3>Le jeu</h3>
-      <p style="font-size:15px;">78 cartes : 21 atouts, l'Excuse, 56 cartes de couleur (14 par couleur). 3 bouts : le Petit, le 21, l'Excuse.</p>
+      <p style="font-size:15px;">78 cartes : 21 atouts, l'Excuse, 56 cartes de couleur (14 par couleur). Parmi elles, <b>16 figures, dont 4 Rois</b>. 3 bouts : le Petit, le 21, l'Excuse.</p>
       <h3>Main moyenne</h3>
       <p style="font-size:15px;" id="proba-main"></p>
       <h3>Chances au chien</h3>

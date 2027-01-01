@@ -89,6 +89,10 @@ const isPetit = c => c.kind==='atout' && c.num===1;
 const cardName = c => c.kind==='excuse' ? "L'Excuse — ★ bout"
   : c.kind==='atout' ? (c.num===1?`Le Petit — atout 1 · ★ bout` : c.num===21?`Le 21 — atout · ★ bout` : `Atout ${c.num}`)
   : `${RANK_LABEL[c.rank]||c.rank} de ${SUIT_NAME[c.suit]} ${c.suit}${isBout(c)?' · ★ bout':''}`;
+// Pour l'historique : « le 7 de cœur », « la Dame de pique », « le 14 d'atout », « le Petit », « l'Excuse »
+const cardPhrase = c => c.kind==='excuse' ? "l'Excuse"
+  : c.kind==='atout' ? (c.num===1 ? 'le Petit' : `le ${c.num} d'atout`)
+  : `${c.rank===13?'la':'le'} ${RANK_LABEL[c.rank]||c.rank} de ${SUIT_NAME[c.suit].toLowerCase()}`;
 function sortHand(h){
   h.sort((a,b)=>{
     const ka = a.kind==='suit' ? SUIT_ORDER.indexOf(a.suit)*100 + a.rank : SUIT_ORDER.indexOf('A')*100 + (a.kind==='atout'?a.num:22);
@@ -103,11 +107,20 @@ const bouts  = h => h.filter(isBout);
 const rnd = a => a[Math.floor(Math.random()*a.length)];
 
 /* ---------- Journal / toast / clochette ---------- */
-function logEv(txt){
+const LOG_MAX=200; // environ deux donnes ; le panneau défile
+function logEv(txt, cls=''){
   const j = $('#journal'); const d = document.createElement('div');
-  d.className='ev'; d.textContent = txt; j.appendChild(d);
-  while(j.children.length>5) j.removeChild(j.firstChild);
+  d.className='ev '+cls; d.textContent = txt; j.appendChild(d);
+  while(j.children.length>LOG_MAX) j.removeChild(j.firstChild);
+  followLog();
 }
+// Le panneau suit la dernière ligne, sauf si on l'a fait défiler pour relire le début.
+let logFollow=true;
+const followLog=()=>{ const j=$('#journal'); if(logFollow) j.scrollTop=j.scrollHeight; };
+$('#journal').addEventListener('scroll',e=>{ const j=e.target; logFollow = j.scrollHeight-j.scrollTop-j.clientHeight<30; });
+new ResizeObserver(followLog).observe($('#journal')); // le panneau du contrat grandit : le journal rétrécit
+// Phrase de l'historique : « Tu joues… » pour moi, « Karim joue… » pour les autres
+const logPlayer = (i, tu, il, cls) => logEv(i===G.me && !AUTO ? `Tu ${tu}` : `${G.players[i].name} ${il}`, cls);
 let toastTimer=null;
 function toast(txt, ms=1800){
   const t=$('#toast'); t.textContent=txt; t.style.opacity=1;
@@ -241,6 +254,7 @@ function renderSeats(){
   }
   renderSlots(angles);
   renderCrowns();
+  setActive(G.active??-1); // les sièges viennent d'être recréés (écran tourné ou redimensionné)
 }
 function renderSlots(angles){
   const box=$('#slots'); box.innerHTML='';
@@ -353,7 +367,8 @@ function renderTrick(){
     if(pl) s.appendChild(cardEl(pl.card));
   }
 }
-function setActive(i){
+function setActive(i){ // joueur attendu, -1 : personne
+  G.active=i;
   document.querySelectorAll('.seat').forEach(s=>s.classList.remove('active'));
   const el=$('#seat-'+i); if(el) el.classList.add('active');
 }
@@ -365,12 +380,15 @@ function setBidTag(i, txt, pass=false){
   av.appendChild(t);
 }
 function clearBidTags(){ document.querySelectorAll('.bid-tag').forEach(t=>t.remove()); }
+// Couleur et taille : .role-crown.preneur dans index.html
+const CROWN='<svg viewBox="0 0 48 34" aria-hidden="true"><path d="M5 29 2 9l11 8L24 3l11 14 11-8-3 20Z"/><path class="bande" d="M6 25h36"/><circle cx="2.8" cy="8" r="2.6"/><circle cx="24" cy="3.4" r="3"/><circle cx="45.2" cy="8" r="2.6"/></svg>';
 function renderCrowns(){
   for(let i=0;i<G.n;i++){
     const seat=$('#seat-'+i), cr=$('#crown-'+i); if(!seat||!cr) continue;
     seat.classList.toggle('taker', i===G.taker && !!G.contract);
     seat.querySelectorAll('.called-mini,.called-suit,.role-tag').forEach(e=>e.remove());
-    if(i===G.taker){ cr.hidden=false; cr.textContent='👑'; cr.title='Preneur'; }
+    cr.classList.toggle('preneur', i===G.taker);
+    if(i===G.taker){ cr.hidden=false; cr.innerHTML=CROWN; cr.title='Preneur'; }
     else if(G.partnerKnown && i===G.partner){ cr.hidden=false; cr.textContent='🤝'; cr.title='Appelé'; }
     else cr.hidden=true;
     if(i===G.taker && G.contract){
@@ -434,6 +452,7 @@ function attackCamp(){
 async function startTable(n, opts={}){
   G.n=n; loadStats(); setupPlayers();
   G.marque=G.players.map(()=>0);
+  G.active=-1; $('#journal').innerHTML=''; logFollow=true;
   resetRoom(); renderSeats();
   $('#screen-select').hidden=true; $('#screen-table').hidden=false;
   $('#my-name').textContent=PROFILE.pseudo||'Moi';
@@ -470,7 +489,7 @@ async function newDeal(dup=null){
     chienCards=deck.slice(G.n*cfg.cards);
   }
   G.players.forEach(p=>p.hand=[]);
-  clearBidTags(); renderCrowns(); renderDonnePanel(); renderTrick(); renderHand();
+  setActive(-1); clearBidTags(); renderCrowns(); renderDonnePanel(); renderTrick(); renderHand();
   $('#chien-area').innerHTML=''; $('#chien-area').hidden=true;
   // Distribution ANIMÉE et visible (retour Marc : voir la donne se faire)
   const first=(G.dealer+1)%G.n;
@@ -506,7 +525,8 @@ async function newDeal(dup=null){
   // enregistrement de la donne (graine = distribution complète) pour le vivier de duplicate
   if(!dup) G.rec={id:newDealId(G.n), n:G.n, dealer:G.dealer, hands:G.players.map(p=>p.hand.map(c=>c.id)), chien:G.chien.map(c=>c.id), date:Date.now()};
   renderHand();
-  logEv(dup ? `Duplicate ${dup.id} — donne par ${G.players[G.dealer].name}` : `Donne par ${G.players[G.dealer].name}`);
+  if(dup) logEv(`Duplicate ${dup.id}`,'titre');
+  logPlayer(G.dealer,'distribues','distribue',dup?'':'titre');
   await T(400);
   if(deal===G.dealId) runBidding(deal);
 }
@@ -561,14 +581,14 @@ async function runBidding(deal){
     if(i===G.me){
       const choice=await humanBid(best);
       if(!alive()) return;
-      if(choice===null){ setBidTag(i,'Passe',true); passCount++; logEv('Moi : Passe'); }
-      else{ best=choice; bestPlayer=i; passCount=0; setBidTag(i,CONTRACTS[choice].label); logEv(`Moi : ${CONTRACTS[choice].label}`); }
+      if(choice===null){ setBidTag(i,'Passe',true); passCount++; logPlayer(i,'passes','passe'); }
+      else{ best=choice; bestPlayer=i; passCount=0; setBidTag(i,CONTRACTS[choice].label); logPlayer(i,`annonces une ${CONTRACTS[choice].label}`,`annonce une ${CONTRACTS[choice].label}`); }
     }else{
       await T(700+Math.random()*600);
       if(!alive()) return;
       const c=botBidChoice(G.players[i], best);
-      if(c===null){ setBidTag(i,'Passe',true); passCount++; logEv(`${G.players[i].name} : Passe`); }
-      else{ best=c; bestPlayer=i; passCount=0; setBidTag(i,CONTRACTS[c].label); logEv(`${G.players[i].name} : ${CONTRACTS[c].label}`); toast(`${G.players[i].name} : ${CONTRACTS[c].label}`); }
+      if(c===null){ setBidTag(i,'Passe',true); passCount++; logPlayer(i,'passes','passe'); }
+      else{ best=c; bestPlayer=i; passCount=0; setBidTag(i,CONTRACTS[c].label); logPlayer(i,`annonces une ${CONTRACTS[c].label}`,`annonce une ${CONTRACTS[c].label}`); toast(`${G.players[i].name} : ${CONTRACTS[c].label}`); }
     }
     // Si un joueur a enchéri et que TOUS les autres ont passé → fin immédiate
     if(bestPlayer>=0 && passCount>=G.n-1) break;
@@ -615,6 +635,7 @@ async function runCallKing(deal){
   const alive=()=>deal===undefined||deal===G.dealId;
   G.phase='call';
   if(G.phase==='idle') return;
+  setActive(G.taker);
   const meTaker=G.taker===G.me;
   const hand=G.players[G.taker].hand;
   // hiérarchie FFT : Roi, sinon Dame (4 rois en main), sinon Cavalier (4 dames)
