@@ -412,7 +412,7 @@ function attackCamp(){
 async function startTable(n, opts={}){
   G.n=n; loadStats(); setupPlayers();
   G.marque=G.players.map(()=>0);
-  renderSeats();
+  resetRoom(); renderSeats();
   $('#screen-select').hidden=true; $('#screen-table').hidden=false;
   $('#my-name').textContent=PROFILE.pseudo||'Moi';
   updateProbaPanel();

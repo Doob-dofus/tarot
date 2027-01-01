@@ -30,39 +30,52 @@ function sceneSeat(i){
   const [x,y]=ROOM[ROOM_SEATS[G.n][i-1]];
   return {x:L.cx+(x-ROOM.x)*s, y:L.cy+(y-ROOM.y)*s};
 }
-/* Entrée : la pièce vue de loin, on s'approche, on tire la chaise, on s'installe. Un clic ou une touche passe l'animation. */
-async function enterRoom(){
+/* Entrée et sortie de table. Un clic ou une touche passe l'animation. */
+// pas = [instant, pièce, chaise, opacité de la chaise, accélération vers le pas suivant]
+async function playRoom(duration, steps, alive){
   const wrap=$('#table-wrap'), room=$('#room'), chair=$('#room .chaise');
-  const id=(G.dealId=(G.dealId||0)+1), alive=()=>id===G.dealId;
-  G.phase='idle';
-  wrap.classList.add('entering');
-  let skipped=false, anims=[];
-  const skip=()=>{ skipped=true; anims.forEach(a=>a.finish()); };
+  let skipped=matchMedia('(prefers-reduced-motion: reduce)').matches, anims=[];
+  const skip=e=>{ if(e.repeat) return; skipped=true; anims.forEach(a=>a.finish()); };
+  await sleep(0); // le clic qui a lancé l'animation ne doit pas la passer
+  wrap.addEventListener('click',skip); window.addEventListener('keydown',skip);
   try{
-    // téléphone tenu droit : on attend qu'il soit tourné, sinon l'entrée se jouerait derrière le message
-    while(alive() && getComputedStyle($('#rotate-hint')).display!=='none') await sleep(200);
-    if(!alive()) return false;
-    wrap.addEventListener('click',skip); window.addEventListener('keydown',skip);
     await Promise.race([Promise.all([...room.children].map(i=>i.decode().catch(()=>{}))), sleep(2500)]);
-    if(!alive()) return false;
+    if(!alive() || skipped) return;
     layout();
-    if(!skipped && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const {W,H}=L, end=L.room;
-      const s0=Math.min(W/ROOM.w,H/ROOM.h), s1=end.s;
-      const far={s:s0, x:(W-ROOM.w*s0)/2, y:(H-ROOM.h*s0)/2};
-      const near={s:s1, x:W/2-ROOM.x*s1, y:H-ROOM.h*s1};
-      const o={duration:3600};
-      anims=[
-        room.animate([{transform:roomAt(far),offset:0},{transform:roomAt(far),offset:.1,easing:'cubic-bezier(.45,0,.25,1)'},
-          {transform:roomAt(near),offset:.5},{transform:roomAt(near),offset:.68,easing:'cubic-bezier(.4,0,.2,1)'},{transform:roomAt(end),offset:1}],o),
-        chair.animate([{transform:'none',opacity:1,offset:0},{transform:'none',opacity:1,offset:.5,easing:'cubic-bezier(.3,0,.3,1)'},
-          {transform:'translate(0,70px) scale(1.12)',opacity:1,offset:.7,easing:'ease-in'},
-          {transform:'translate(0,420px) scale(1.6)',opacity:1,offset:.94},{transform:'translate(0,420px) scale(1.6)',opacity:0,offset:1}],o)];
-      await Promise.all(anims.map(a=>a.finished));
-    }
-    return alive();
+    const {W,H}=L, seated=L.room, s0=Math.min(W/ROOM.w,H/ROOM.h);
+    const view={seated, far:{s:s0, x:(W-ROOM.w*s0)/2, y:(H-ROOM.h*s0)/2},
+      near:{s:seated.s, x:W/2-ROOM.x*seated.s, y:H-ROOM.h*seated.s}};
+    const place={in:'none', out:'translate(0,70px) scale(1.12)', under:'translate(0,420px) scale(1.6)'};
+    const o={duration, fill:'forwards'};
+    anims=[
+      room.animate(steps.map(([offset,v,,,easing='linear'])=>({offset,transform:roomAt(view[v]),easing})),o),
+      chair.animate(steps.map(([offset,,c,opacity,easing='linear'])=>({offset,transform:place[c],opacity,easing})),o)];
+    await Promise.all(anims.map(a=>a.finished));
   }finally{
     wrap.removeEventListener('click',skip); window.removeEventListener('keydown',skip);
-    if(alive()||$('#screen-table').hidden) wrap.classList.remove('entering');
+    playRoom.end=()=>anims.forEach(a=>a.cancel());
   }
 }
+const EASE='cubic-bezier(.45,0,.25,1)';
+// la pièce vue de loin, on s'approche, on tire la chaise, on s'installe
+async function enterRoom(){
+  const wrap=$('#table-wrap'), id=(G.dealId=(G.dealId||0)+1), alive=()=>id===G.dealId;
+  G.phase='idle';
+  wrap.classList.add('entering');
+  // téléphone tenu droit : on attend qu'il soit tourné, sinon l'entrée se jouerait derrière le message
+  while(alive() && getComputedStyle($('#rotate-hint')).display!=='none') await sleep(200);
+  if(alive()) await playRoom(3600,[[0,'far','in',1],[.1,'far','in',1,EASE],[.5,'near','in',1,EASE],[.7,'near','out',1,EASE],[.94,'seated','under',1],[1,'seated','under',0]],alive);
+  if(!alive()) return false;
+  playRoom.end?.(); wrap.classList.remove('entering');
+  return true;
+}
+// l'inverse : on se lève, on range la chaise, on recule
+async function leaveRoom(){
+  const wrap=$('#table-wrap'), id=G.dealId, alive=()=>id===G.dealId;
+  wrap.classList.add('entering');
+  if(getComputedStyle($('#rotate-hint')).display==='none')
+    await playRoom(3200,[[0,'seated','under',0],[.08,'seated','under',1,EASE],[.34,'near','out',1,EASE],[.52,'near','in',1,EASE],[.92,'far','in',1],[1,'far','in',1]],alive);
+  return alive();
+}
+// écran de table masqué : on remet le décor au repos
+function resetRoom(){ playRoom.end?.(); $('#table-wrap').classList.remove('entering'); }

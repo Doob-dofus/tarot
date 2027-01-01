@@ -205,9 +205,11 @@ function abortDeal(keepTable=false){
   if(G._ecartDone){ const r=G._ecartDone; G._ecartDone=null; r(); }
   document.querySelectorAll('.fly').forEach(e=>e.remove());
 }
-function quitToSelect(){
+async function quitToSelect(){
+  if($('#table-wrap').classList.contains('entering')) return; // entrée ou sortie déjà en cours
   abortDeal();
-  $('#screen-table').hidden=true; showSelect();
+  if(sceneOn() && !await leaveRoom()) return; // parti autrement entre-temps (bouton Retour du navigateur)
+  $('#screen-table').hidden=true; resetRoom(); showSelect();
 }
 /* init */
 bindUI(); layout(); ensureSeeds();
