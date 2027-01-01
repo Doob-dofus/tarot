@@ -238,7 +238,8 @@ function renderSlots(angles){
   const box=$('#slots'); box.innerHTML='';
   for(let i=0;i<G.n;i++){
     const a=seatAngles(G.n)[i]*Math.PI/180;
-    const pos={x:L.cx+L.fw*(sceneOn()?0.31:0.27)*Math.cos(a), y:L.cy+L.fh*(sceneOn()?0.3:0.25)*Math.sin(a)};
+    const [kx,ky]=sceneOn() ? [G.n===3?0.28:0.31, i===G.me?0.2:0.26] : [0.27,0.25];
+    const pos={x:L.cx+L.fw*kx*Math.cos(a), y:L.cy+L.fh*ky*Math.sin(a)};
     const el=document.createElement('div');
     el.className='slot'; el.id='slot-'+i;
     el.style.left=pos.x+'px'; el.style.top=pos.y+'px';

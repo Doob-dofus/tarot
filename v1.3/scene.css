@@ -17,3 +17,14 @@
 #passer{position:absolute; right:18px; bottom:18px; z-index:30; padding:10px 20px; font-size:17px; font-weight:600;
   color:#fdf3d8; background:rgba(43,33,24,.82); border:2px solid var(--brass); border-radius:22px;}
 #table-wrap:not(.entering) #passer{display:none;}
+/* Enchères et appel au milieu du tapis : ils ne cachent plus aucun joueur. */
+.scene-club #bid-bar,.scene-club #call-bar{top:var(--felt-y); bottom:auto; transform:translate(-50%,-50%); width:max-content; max-width:calc(var(--felt-w)*.84); flex-wrap:wrap; justify-content:center;}
+.scene-club.small-cards #bid-bar .lbl{display:none;} /* la clochette dit déjà « À toi de parler » */
+.scene-club.small-cards #bid-bar{gap:6px; padding:7px 8px; max-width:calc(var(--felt-w)*.94);}
+.scene-club.small-cards .bid-btn{font-size:13px; padding:8px;}
+.scene-club #toast{left:var(--felt-x); top:6px; max-width:calc(var(--felt-w)*.9);}
+.scene-club.a-quatre #toast{left:calc(var(--felt-x) + var(--av)*.5 + 34px); transform:none; max-width:calc(var(--felt-w)*.5 + 40px);}
+.scene-club.small-cards #toast{font-size:14px; padding:6px 12px;}
+.scene-club.small-cards #call-bar{gap:4px; padding:5px 8px; max-width:calc(var(--felt-w)*.94);}
+.scene-club.small-cards #call-bar .lbl{display:none;}
+.scene-club.small-cards .call-btn{font-size:13px; padding:8px 7px;}

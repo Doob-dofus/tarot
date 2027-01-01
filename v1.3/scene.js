@@ -5,29 +5,28 @@
    Repères en pixels de l'image menu/table-club.webp (1402 × 1122).
    ================================================================ */
 const ROOM={w:1402, h:1122, x:701, y:567, fw:600, fh:249,
-  // places des adversaires : D/G = droite/gauche, 1 = devant, 2 = au fond
-  D1:[1130,672], D2:[1098,478], F:[715,392], G2:[306,478], G1:[272,672]};
+  // places au bord de la table : moi devant ; D/G = droite/gauche, 1 = devant, 2 = au fond
+  me:[701,722], D1:[1025,612], D:[1030,566], D2:[938,464], F:[701,398], G2:[464,464], G:[372,566], G1:[377,612]};
 // sens antihoraire, comme seatAngles() : le joueur suivant est à ma droite
-const ROOM_SEATS={3:['D2','G2'], 4:['D1','F','G1'], 5:['D1','D2','G2','G1']};
+const ROOM_SEATS={3:['me','D2','G2'], 4:['me','D','F','G'], 5:['me','D1','D2','G2','G1']};
 const sceneOn=()=>document.body.classList.contains('scene-club');
 function sceneLayout(){
   const {W,H,railW,ch}=L, areaW=W-railW-24, bottomLimit=H-ch*1.5;
   const av=Math.max(40,Math.min(60,ch*0.46));
   const top=av/2+18, low=av/2+26;               // place pour l'étiquette d'enchère et pour le nom (64 px sur les côtés pour « Preneur · Garde contre »)
-  const s=Math.max(.3, Math.min((areaW/2-64)/429, (bottomLimit-top-low)/(672-392)));
+  const s=Math.max(.3, Math.min((areaW/2-64)/(ROOM.D[0]-ROOM.x), (bottomLimit-top-low)/(ROOM.me[1]-ROOM.F[1])));
   const cx=12+areaW/2;
-  const yMin=top+(ROOM.y-392)*s, yMax=bottomLimit-low-(672-ROOM.y)*s;
+  const yMin=top+(ROOM.y-ROOM.F[1])*s, yMax=bottomLimit-low-(ROOM.me[1]-ROOM.y)*s;
   const cy=(yMin+Math.max(yMin,yMax))/2;
-  Object.assign(L,{cx,cy,fw:ROOM.fw*s,fh:ROOM.fh*s,bottomLimit,low,room:{s,x:cx-ROOM.x*s,y:cy-ROOM.y*s}});
+  Object.assign(L,{cx,cy,fw:ROOM.fw*s,fh:ROOM.fh*s,room:{s,x:cx-ROOM.x*s,y:cy-ROOM.y*s}});
   const r=document.documentElement.style;
-  r.setProperty('--felt-x',cx+'px'); r.setProperty('--felt-y',cy+'px');
+  r.setProperty('--felt-w',L.fw+'px'); r.setProperty('--felt-x',cx+'px'); r.setProperty('--felt-y',cy+'px');
   r.setProperty('--room',roomAt(L.room));
+  document.body.classList.toggle('a-quatre',G.n===4); // un joueur en face : les messages passent à côté de lui
 }
 const roomAt=p=>`translate(${p.x}px,${p.y}px) scale(${p.s})`;
 function sceneSeat(i){
-  const {s}=L.room;
-  if(i===G.me) return {x:L.cx, y:Math.min(L.cy+(ROOM.fh/2+48)*s, L.bottomLimit-L.low+12)};
-  const [x,y]=ROOM[ROOM_SEATS[G.n][i-1]];
+  const {s}=L.room, [x,y]=ROOM[ROOM_SEATS[G.n][i]];
   return {x:L.cx+(x-ROOM.x)*s, y:L.cy+(y-ROOM.y)*s};
 }
 /* Entrée et sortie de table. Un clic ou une touche passe l'animation. */
