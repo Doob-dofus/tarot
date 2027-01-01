@@ -102,7 +102,7 @@ const PAGES={
       tile('profil/modifier',PROFILE.id?'Modifier mon profil':'Créer mon profil','Pseudo, petit mot, niveau et caractère. Plusieurs profils sont possibles sur cet appareil.'),
       tile('profil/statistiques','Mes statistiques','Donnes jouées, contrats réussis, points et petits au bout.'),
       tile('profil/avatars','Mon avatar','Choisis ta figure et la couleur de ton cadre.'),
-      tile('parametres','Mon tapis de table','Cinq couleurs à choisir dans les paramètres.'))
+      tile('parametres','Mon tapis de table','La table du club ou une feutrine de couleur, à choisir dans les paramètres.'))
     +shell("La fiche profil du Canva sera complétée avec ces éléments.",['Prénom (facultatif)','Le décile où tu penses être, comparé à tes vrais résultats'])},
   'profil/statistiques':{t:'Mes statistiques',up:'profil',h:statsPage},
   'profil/avatars':{t:'Mon avatar',up:'profil',h:avatarPage},
@@ -115,7 +115,7 @@ const PAGES={
   'acheter/tarocoins':{t:'Tarocoins',up:'acheter',h:()=>shell("Les tarocoins sont la monnaie du club. Ils servent à miser pour jouer. Chaque jour, tu en reçois de quoi jouer environ 5 parties. Chaque victoire te rend de quoi en rejouer une : avec 4 victoires, tu peux refaire 4 parties.",['Ton solde de tarocoins','Les lots à acheter (tarifs à définir)'])
     +tiles(tile('promotions/jetons','Jetons journaliers gratuits','Des tarocoins offerts chaque jour.',{soon:1}))},
   'acheter/avatars':{t:'Avatars',up:'acheter',h:()=>panel(`<span class="m-soon">Bientôt</span><p>Ces avatars pourront aussi se débloquer en jouant.</p>${lockedAvatars()}`)},
-  'acheter/decors':{t:'Tables et dos de cartes',up:'acheter',h:()=>shell('De nouveaux décors pour personnaliser la table.',['Tapis de table','Dos de cartes'])+tiles(tile('parametres','Tapis déjà disponibles','Cinq couleurs à choisir dans les paramètres.'))},
+  'acheter/decors':{t:'Tables et dos de cartes',up:'acheter',h:()=>shell('De nouveaux décors pour personnaliser la table.',['Tapis de table','Dos de cartes'])+tiles(tile('parametres','Tapis déjà disponibles','La table du club ou une feutrine de couleur, à choisir dans les paramètres.'))},
   'acheter/articles':{t:'Articles',up:'acheter',h:()=>shell('De vrais objets, à recevoir chez toi.',['Jeu de tarot de 78 cartes','Tee-shirt','Porte-clef'])},
 
   'jouer/tutoriel':{t:'Tutoriel',up:'jouer',h:()=>shell('Des leçons courtes, à suivre carte en main.')+tiles(
