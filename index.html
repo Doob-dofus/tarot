@@ -247,6 +247,7 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
 @media (max-height:520px){ .top-btn{width:36px; height:36px; font-size:16px;} #donne-panel{font-size:12px; padding:6px 8px;} #journal .ev{font-size:11px;} #my-card{font-size:12px; padding:4px 6px;} #bell{font-size:13px; padding:5px 10px;} .bid-btn{font-size:14px; padding:6px 10px;} }
 </style>
 <link rel="stylesheet" href="menu/menu.css">
+<link rel="stylesheet" href="v1.3/scene.css">
 </head>
 <body>
 <div id="app">
@@ -308,6 +309,8 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
   <!-- ÉCRAN 3 : TABLE -->
   <div id="screen-table" class="screen" hidden>
     <div id="table-wrap">
+      <div id="scene"><div class="flou"></div><div id="room"><img src="menu/table-club.webp" width="1402" height="1122" alt=""><img class="chaise" src="menu/chaise.webp" width="336" height="344" alt=""></div></div>
+      <button id="passer">Passer l'animation</button>
       <div id="felt"></div>
       <div id="seats"></div>
       <div id="chien-area" hidden></div>
@@ -420,7 +423,7 @@ h1.logo small{display:block; font-size:18px; font-weight:500; color:var(--brass)
 </div>
 <script>
 // Rassembler les segments afin que le navigateur exécute un seul script.
-(async()=>{const f=["v1.3/part1.js","v1.3/part2.js","v1.3/part3.js","v1.3/part4.js","menu/menu.js"];try{const t=await Promise.all(f.map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.text()})));const sc=document.createElement('script');sc.text=t.join('');document.body.appendChild(sc);}catch(e){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;top:40%;width:100%;text-align:center;color:#fff;font:18px sans-serif">Chargement impossible. Recharge la page.</p>');}})();
+(async()=>{const f=["v1.3/scene.js","v1.3/part1.js","v1.3/part2.js","v1.3/part3.js","v1.3/part4.js","menu/menu.js"];try{const t=await Promise.all(f.map(u=>fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw new Error(u);return r.text()})));const sc=document.createElement('script');sc.text=t.join('');document.body.appendChild(sc);}catch(e){document.body.insertAdjacentHTML('beforeend','<p style="position:fixed;top:40%;width:100%;text-align:center;color:#fff;font:18px sans-serif">Chargement impossible. Recharge la page.</p>');}})();
 </script>
 </body>
 </html>

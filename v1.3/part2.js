@@ -208,6 +208,7 @@ function layout(){
   r.setProperty('--rail-w',railW+'px'); r.setProperty('--tb-h',tbH+'px');
   r.setProperty('--pivot',Math.round(ch*3.4)+'px');
   r.setProperty('--av',Math.round(Math.max(40,Math.min(60,ch*0.46)))+'px');
+  if(sceneOn()) sceneLayout();
 }
 function seatPos(angleDeg, isMe){
   const a=angleDeg*Math.PI/180;
@@ -221,7 +222,7 @@ function renderSeats(){
   const angles=seatAngles(G.n);
   for(let i=0;i<G.n;i++){
     const p=G.players[i];
-    const pos=seatPos(angles[i], i===G.me);
+    const pos=sceneOn() ? sceneSeat(i) : seatPos(angles[i], i===G.me);
     const el=document.createElement('div');
     el.className='seat'+(i===G.me?' me':''); el.id='seat-'+i;
     el.style.left=pos.x+'px'; el.style.top=pos.y+'px';
@@ -237,7 +238,7 @@ function renderSlots(angles){
   const box=$('#slots'); box.innerHTML='';
   for(let i=0;i<G.n;i++){
     const a=seatAngles(G.n)[i]*Math.PI/180;
-    const pos={x:L.cx+L.fw*0.27*Math.cos(a), y:L.cy+L.fh*0.25*Math.sin(a)};
+    const pos={x:L.cx+L.fw*(sceneOn()?0.31:0.27)*Math.cos(a), y:L.cy+L.fh*(sceneOn()?0.3:0.25)*Math.sin(a)};
     const el=document.createElement('div');
     el.className='slot'; el.id='slot-'+i;
     el.style.left=pos.x+'px'; el.style.top=pos.y+'px';
@@ -285,7 +286,7 @@ function cardEl(c, small=false){
   return el;
 }
 function renderHand(){
-  const hand=G.players[G.me].hand; sortHand(hand);
+  const hand=G.players[G.me].hand||[]; sortHand(hand); // pas encore de main pendant l’entrée
   const box=$('#hand'); box.innerHTML='';
   const n=hand.length; if(!n) return;
   // Éventail à arc unique (pivot sous la main) — cartes grandes et entièrement visibles
@@ -424,10 +425,11 @@ function attackCamp(){
 async function startTable(n, opts={}){
   G.n=n; loadStats(); setupPlayers();
   G.marque=G.players.map(()=>0);
-  renderSeats();
+  resetRoom(); renderSeats();
   $('#screen-select').hidden=true; $('#screen-table').hidden=false;
   $('#my-name').textContent=PROFILE.pseudo||'Moi';
   updateProbaPanel();
+  if(sceneOn() && !AUTO && !await enterRoom()) return;
   await newDeal(opts.dup||null);
 }
 function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }

@@ -53,7 +53,7 @@ function statsPage(){
 function settingsPage(){
   const chips=(k,list,cur)=>`<div class="m-chips">${list.map(([v,l])=>`<button class="chip${v===cur?' on':''}" aria-pressed="${v===cur}" data-set="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const off=(...l)=>`<div class="m-chips">${l.map(x=>`<button class="chip" disabled>${x}</button>`).join('')}</div>`;
-  return panel(`<h2>Table</h2>${chips('theme',Object.entries(THEMES).map(([id,t])=>[id,t.name]),store.get('tarot.theme')||'vif')}
+  return panel(`<h2>Table</h2>${chips('theme',Object.entries(THEMES).map(([id,t])=>[id,t.name]),store.get('tarot.theme'))}
     <h2>Vitesse de jeu</h2>${chips('speed',[[1.4,'Posé'],[1,'Standard'],[0.7,'Rapide']],SPEED)}
     <h2>Musique</h2>${chips('music',[['off','Pas de musique'],['on',"Musique d'ambiance"]],G.musicOn?'on':'off')}`)
   +panel(`<span class="m-soon">Bientôt</span><h2>Choix de la musique</h2>${off('Hard rock','Harmonica','Classique')}
@@ -180,7 +180,7 @@ const PAGES={
 
 /* ---------- Écrans ---------- */
 const app=$('#app');
-const bar=(t,up,label='Retour')=>`<div class="m-bar"><button data-go="${up}">← ${label}</button><h1 tabindex="-1">${t}</h1><button data-go="accueil">Accueil</button></div>`;
+const bar=(t,up,label='Retour')=>`<div class="m-bar"><button data-up="${up}">← ${label}</button><h1 tabindex="-1">${t}</h1><button data-go="accueil">Accueil</button></div>`;
 const home=document.createElement('div'); home.className='m-home'; home.hidden=true;
 home.innerHTML=`<header><h1>Tarot du Club</h1><nav aria-label="Menu principal">
   <button data-go="profil">Profil</button><button data-go="acheter">Acheter</button><button class="go" data-go="jouer">Jouer</button><button data-go="savoir">À savoir</button><button data-go="promotions">Promotions</button></nav></header>
@@ -199,9 +199,10 @@ let cur=null;
 const hashOf=()=>decodeURI(location.hash).replace(/^#\/?/,'');
 const inDeal=()=>G.phase!=='score' && G.phase!=='idle';
 
-function go(r,replace=false){
+// back : on arrive d'un autre menu, donc « Retour » y ramène. Sinon (fin de partie, profil enregistré, lien direct) il mène à la page parente.
+function go(r,replace=false,back=false){
   if((r==='jouer'||r.startsWith('jouer/')) && r!=='jouer/tutoriel' && !r.startsWith('jouer/tutoriel/') && !PROFILE.id) r='profil/modifier'; // un pseudo est obligatoire pour jouer
-  if(hashOf()!==r) history[replace?'replaceState':'pushState'](null,'','#/'+r);
+  if(hashOf()!==r) history[replace?'replaceState':'pushState']({back},'','#/'+r);
   render(r);
 }
 function render(r){
@@ -231,7 +232,7 @@ window.addEventListener('popstate',fromHash);
 
 // Les écrans du jeu passent par la navigation ; quitter la table remplace son adresse.
 showSelect=()=>go('jouer',cur==='table');
-showProfile=()=>go('profil/modifier',cur==='table');
+showProfile=()=>go('profil/modifier',cur==='table',cur!=='table');
 startTable=(n,opts)=>{ go('table'); return origStart(n,opts); };
 
 document.querySelectorAll('.mode-card').forEach(c=>{
@@ -241,7 +242,8 @@ document.querySelectorAll('.mode-card').forEach(c=>{
 });
 app.addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
-  if(d.go) go(d.go);
+  if(d.go) go(d.go,false,true);
+  else if(d.up){ if(history.state?.back) history.back(); else go(d.up); }
   else if(d.play) startTable(+d.play);
   else if(d.dup) startTable(+d.dup,{dup:pickDuplicate(+d.dup)});
   else if(d.avatar){ customize('avatar',d.avatar); refresh(`[data-avatar="${d.avatar}"]`); }
