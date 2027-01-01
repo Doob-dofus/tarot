@@ -19,7 +19,7 @@ L'application s'ouvre sur une page d'accueil. Les pages sont décrites dans `men
 - **Promotions** : promo du jour, jetons journaliers, tentez votre chance
 - **Paramètres** et **CGU** en bas de l'accueil
 
-Les pages marquées « Bientôt » ou « À rédiger » sont des coquilles. Les tarocoins (monnaie du club : gagnés en jouant ou achetés, misés pour jouer) y sont présentés sans montant, et rien n'est encore débité.
+Les pages marquées « Bientôt » ou « À rédiger » sont des coquilles. Les tarocoins (monnaie du club : gagnés en jouant ou achetés, misés pour jouer) y sont présentés sans montant, et rien n'est encore débité. Leur visuel, le T doré sur feutrine, existe en trois fichiers : `menu/tarocoin.svg` (à partir de 32 px), `menu/tarocoin-petit.svg` (version simplifiée, à côté d'un texte) et `menu/tarocoins-pile.svg`.
 
 ## Versions
 

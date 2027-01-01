@@ -12,6 +12,9 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const tile=(to,t,d,o={})=>`<button class="m-tile${o.main?' main':''}" data-go="${to}"><b>${t}</b><span>${d}</span>${o.soon?'<em>Bientôt</em>':''}</button>`;
 const tiles=(...a)=>`<div class="m-tiles">${a.join('')}</div>`;
 const panel=h=>`<div class="panel">${h}</div>`;
+// La pièce à côté d'un texte ou d'un montant, et la pile en tête des pages qui en parlent.
+const COIN='<i class="coin" aria-hidden="true"></i>';
+const PILE=panel('<img class="m-pile" src="menu/tarocoins-pile.svg" width="204" height="139" alt="">');
 // Coquille : dit ce que la page contiendra, sans rien simuler.
 const shell=(intro,list)=>panel(`<span class="m-soon">Bientôt</span><p>${intro}</p>${list?`<h3>Ce que tu y trouveras</h3><ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`);
 
@@ -80,7 +83,7 @@ const SOON_PLAY={
 };
 
 // Montants non fixés : « X » comme dans le mail du 6 décembre. Rien n'est encore débité.
-const COST='Mise : X&nbsp;tarocoins.';
+const COST=`<span class="m-cost">Mise : ${COIN} X tarocoins.</span>`;
 const FREE_NOW=panel("<p>Les montants en tarocoins restent à définir. Dans cette version, rien n'est débité : tu peux jouer autant que tu veux.</p>");
 
 /* ---------- Plan des pages : titre, page parente, contenu ---------- */
@@ -93,12 +96,12 @@ const PAGES={
   'profil/statistiques':{t:'Mes statistiques',up:'profil',h:statsPage},
 
   'acheter':{t:'Acheter',up:'accueil',h:()=>tiles(
-      tile('acheter/tarocoins','Tarocoins','La monnaie du club, pour miser et jouer.',{soon:1}),
+      tile('acheter/tarocoins',COIN+' Tarocoins','La monnaie du club, pour miser et jouer.',{soon:1}),
       tile('acheter/avatars','Avatars','Les atouts de la galerie.',{soon:1}),
       tile('acheter/decors','Tables et dos de cartes','De quoi changer le décor de tes parties.',{soon:1}),
       tile('acheter/articles','Articles','Jeu de 78 cartes, tee-shirt, porte-clef.',{soon:1}))},
-  'acheter/tarocoins':{t:'Tarocoins',up:'acheter',h:()=>shell("Les tarocoins sont la monnaie du club. Ils servent à miser pour jouer. Chaque jour, tu en reçois de quoi jouer environ 5 parties. Chaque victoire te rend de quoi en rejouer une : avec 4 victoires, tu peux refaire 4 parties.",['Ton solde de tarocoins','Les lots à acheter (tarifs à définir)'])
-    +tiles(tile('promotions/jetons','Jetons journaliers gratuits','Des tarocoins offerts chaque jour.',{soon:1}))},
+  'acheter/tarocoins':{t:'Tarocoins',up:'acheter',h:()=>PILE+shell("Les tarocoins sont la monnaie du club. Ils servent à miser pour jouer. Chaque jour, tu en reçois de quoi jouer environ 5 parties. Chaque victoire te rend de quoi en rejouer une : avec 4 victoires, tu peux refaire 4 parties.",['Ton solde de tarocoins','Les lots à acheter (tarifs à définir)'])
+    +tiles(tile('promotions/jetons',COIN+' Jetons journaliers gratuits','Des tarocoins offerts chaque jour.',{soon:1}))},
   'acheter/avatars':{t:'Avatars',up:'acheter',h:()=>panel(`<span class="m-soon">Bientôt</span><p>Ces avatars pourront aussi se débloquer en jouant.</p>${lockedAvatars()}`)},
   'acheter/decors':{t:'Tables et dos de cartes',up:'acheter',h:()=>shell('De nouveaux décors pour personnaliser la table.',['Tapis de table','Dos de cartes'])+tiles(tile('parametres','Tapis déjà disponibles','La table du club ou une feutrine de couleur, à choisir dans les paramètres.'))},
   'acheter/articles':{t:'Articles',up:'acheter',h:()=>shell('De vrais objets, à recevoir chez toi.',['Jeu de tarot de 78 cartes','Tee-shirt','Porte-clef'])},
@@ -142,10 +145,10 @@ const PAGES={
 
   'promotions':{t:'Promotions',up:'accueil',h:()=>tiles(
       tile('promotions/jour','Promo du jour','Une offre différente chaque jour.',{soon:1}),
-      tile('promotions/jetons','Jetons journaliers gratuits','Des tarocoins offerts chaque jour.',{soon:1}),
+      tile('promotions/jetons',COIN+' Jetons journaliers gratuits','Des tarocoins offerts chaque jour.',{soon:1}),
       tile('promotions/chance','Tentez votre chance','Un tirage par jour.',{soon:1}))},
   'promotions/jour':{t:'Promo du jour',up:'promotions',h:()=>shell("L'offre du jour de la boutique s'affichera ici.")},
-  'promotions/jetons':{t:'Jetons journaliers gratuits',up:'promotions',h:()=>shell('Chaque jour, des tarocoins offerts pour jouer environ 5 parties. Ensuite, chaque victoire te permet d’en rejouer une.')},
+  'promotions/jetons':{t:'Jetons journaliers gratuits',up:'promotions',h:()=>PILE+shell('Chaque jour, des tarocoins offerts pour jouer environ 5 parties. Ensuite, chaque victoire te permet d’en rejouer une.')},
   'promotions/chance':{t:'Tentez votre chance',up:'promotions',h:()=>shell('Un tirage gratuit par jour, avec des tarocoins à gagner.')},
 
   'parametres':{t:'Paramètres',up:'accueil',h:settingsPage},
@@ -159,7 +162,7 @@ const PAGES={
       `<button class="m-tile" data-dup="${n}"${k?'':' disabled'}><b>Jouer en duplicate</b><span>${k?`${k} donne${k>1?'s':''} déjà jouée${k>1?'s':''} par d'autres, à comparer. ${COST}`:'Tu as joué toutes les donnes disponibles.'}</span></button>`,
       ...Object.entries(SOON_PLAY).map(([id,p])=>tile(`jouer/${n}/${id}`,p[0],`${p[1]} ${COST}`,{soon:1})))+FREE_NOW; }};
   PAGES[`jouer/${n}/mise`]={t:'Choisir sa mise',up:'jouer/'+n,h:()=>tiles(...['Petite mise','Mise moyenne','Grosse mise'].map(m=>
-    `<button class="m-tile" data-play="${n}"><b>${m}</b><span>X tarocoins. Lance une donne à ${n}.</span></button>`))+FREE_NOW};
+    `<button class="m-tile" data-play="${n}"><b>${m}</b><span>${COIN} X tarocoins. Lance une donne à ${n}.</span></button>`))+FREE_NOW};
   Object.entries(SOON_PLAY).forEach(([id,p])=>{ PAGES[`jouer/${n}/${id}`]={t:`${p[0]}, à ${n}`,up:'jouer/'+n,h:()=>shell(p[1],p[2])}; });
 });
 
@@ -169,7 +172,7 @@ const bar=(t,up,label='Retour')=>`<div class="m-bar"><button data-up="${up}">←
 const home=document.createElement('div'); home.className='m-home'; home.hidden=true;
 home.innerHTML=`<header><h1>Tarot Marco</h1><nav aria-label="Menu principal">
   <button data-go="profil">Profil</button><button data-go="acheter">Acheter</button><button class="go" data-go="jouer">Jouer</button><button data-go="savoir">À savoir</button><button data-go="promotions">Promotions</button></nav></header>
-  <div class="m-hero"><div class="m-promos"><button data-go="promotions/jour">Promo du jour</button><button data-go="promotions/jetons">Jetons journaliers gratuits</button><button data-go="promotions/chance">Tentez votre chance</button></div></div>
+  <div class="m-hero"><div class="m-promos"><button data-go="promotions/jour">Promo du jour</button><button data-go="promotions/jetons">${COIN} Jetons journaliers gratuits</button><button data-go="promotions/chance">Tentez votre chance</button></div></div>
   <footer><span id="m-who"></span><button data-go="parametres">Paramètres</button><button data-go="cgu">CGU</button></footer>`;
 const page=document.createElement('div'); page.className='screen m-page'; page.hidden=true;
 app.append(home,page);
