@@ -19,9 +19,6 @@ const shell=(intro,list)=>panel(`<span class="m-soon">Bientôt</span><p>${intro}
 const lockedAvatars=()=>`<div class="m-avatars">${AVATARS.filter(a=>!a.free).map(a=>`<div>${faceImg(a)}${a.name}</div>`).join('')}</div>`;
 const idCard=()=>`<div class="m-id">${bigFace(PROFILE)}<div><h2>${PROFILE.id?esc(PROFILE.pseudo):'Bienvenue au club'}</h2>${PROFILE.mot?`<p>« ${esc(PROFILE.mot)} »</p>`:''}</div></div>`;
 
-const myLook=()=>panel(idCard()+`<p class="small-note">${PROFILE.id?"Touche un avatar ou une couleur : c'est enregistré tout de suite, et c'est ainsi que tu apparais à la table.":'Choisis ton avatar, puis crée ton profil pour le garder.'}</p>${lookPicker(PROFILE)}`);
-// Sans profil, le choix reste en mémoire et part avec le profil à sa création.
-function customize(k,v){ PROFILE[k]=v; if(PROFILE.id) saveProfiles(); }
 
 let statsN=4;
 function statsPage(){
@@ -88,14 +85,12 @@ const FREE_NOW=panel("<p>Les montants en tarocoins restent à définir. Dans cet
 
 /* ---------- Plan des pages : titre, page parente, contenu ---------- */
 const PAGES={
-  'profil':{t:'Profil',up:'accueil',h:()=>myLook()+tiles(
-      tile('profil/modifier',PROFILE.id?'Modifier mon profil':'Créer mon profil','Pseudo, petit mot, niveau et caractère. Plusieurs profils sont possibles sur cet appareil.'),
+  'profil':{t:'Profil',up:'accueil',h:()=>panel(idCard())+tiles(
+      tile('profil/modifier',PROFILE.id?'Modifier mon profil':'Créer mon profil','Avatar, pseudo, petit mot, niveau et caractère. Plusieurs profils sont possibles sur cet appareil.'),
       tile('profil/statistiques','Mes statistiques','Donnes jouées, contrats réussis, points et petits au bout.'),
-      tile('profil/avatars','Avatars à débloquer','Dix atouts, du Bateleur au Monde.',{soon:1}),
       tile('parametres','Mon tapis de table','La table du club ou une feutrine de couleur, à choisir dans les paramètres.'))
     +shell("La fiche profil du Canva sera complétée avec ces éléments.",['Prénom (facultatif)','Le décile où tu penses être, comparé à tes vrais résultats'])},
   'profil/statistiques':{t:'Mes statistiques',up:'profil',h:statsPage},
-  'profil/avatars':{t:'Avatars à débloquer',up:'profil',h:()=>panel(`<span class="m-soon">Bientôt</span><p>À débloquer en jouant, ou dans la boutique.</p>${lockedAvatars()}`)},
 
   'acheter':{t:'Acheter',up:'accueil',h:()=>tiles(
       tile('acheter/tarocoins','Tarocoins','La monnaie du club, pour miser et jouer.',{soon:1}),
@@ -236,8 +231,6 @@ app.addEventListener('click',e=>{
   else if(d.up){ if(history.state?.back) history.back(); else go(d.up); }
   else if(d.play) startTable(+d.play);
   else if(d.dup) startTable(+d.dup,{dup:pickDuplicate(+d.dup)});
-  else if(d.avatar){ customize('avatar',d.avatar); refresh(`[data-avatar="${d.avatar}"]`); }
-  else if(d.frame){ customize('cadre',d.frame); refresh(`[data-frame="${d.frame}"]`); }
   else if(d.stats){ statsN=+d.stats; refresh(`[data-stats="${d.stats}"]`); }
   else if(d.set){
     if(d.set==='theme') applyTheme(d.v);

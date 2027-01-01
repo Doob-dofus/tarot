@@ -122,11 +122,14 @@ function showLargeHand(){
 }
 function bindUI(){
   $('#p-look').onclick=e=>{
-    const b=e.target.closest('button'); if(!b) return;
-    e.stopPropagation(); // le menu enregistre tout de suite, pas le formulaire
-    const {avatar,frame}=b.dataset;
-    if(avatar) LOOK.avatar=avatar; else LOOK.cadre=frame;
-    renderLook(); $('#p-look').querySelector(avatar?`[data-avatar="${avatar}"]`:`[data-frame="${frame}"]`).focus({preventScroll:true});
+    const d=e.target.closest('button')?.dataset; if(!d) return;
+    if('pick' in d) renderLook(!$('#p-look [data-avatar]'));
+    else{
+      if(d.avatar) LOOK.avatar=d.avatar; else LOOK.cadre=d.frame;
+      if(EDIT.id){ Object.assign(EDIT,LOOK); saveProfiles(); renderProfileChips(); } // profil existant : enregistré tout de suite
+      renderLook(!d.avatar && !!$('#p-look [data-avatar]')); // avatar choisi : la liste se referme
+    }
+    $(d.frame?`#p-look [data-frame="${d.frame}"]`:'#p-look .cta').focus({preventScroll:!d.avatar});
   };
   $('#p-niv').oninput=e=>$('#p-niv-val').textContent=NIV_LABELS[e.target.value];
   $('#p-car').oninput=e=>$('#p-car-val').textContent=CAR_LABELS[e.target.value];
@@ -161,8 +164,8 @@ function bindUI(){
   $('#btn-proba-close').onclick=()=>$('#proba-overlay').hidden=true;
   $('#btn-edit-profile').onclick=()=>{ abortDeal(); $('#screen-table').hidden=true; showProfile(); };
 }
-let LOOK={}; // avatar et cadre choisis dans le formulaire, enregistrés avec le reste
-function renderLook(){ $('#p-look').innerHTML=bigFace(LOOK)+lookPicker(LOOK); }
+let LOOK={}; // avatar et cadre affichés dans le formulaire ; un nouveau profil les reçoit à sa création
+function renderLook(open=false){ $('#p-look').innerHTML=lookEditor(LOOK,open); }
 function fillForm(p){
   LOOK={avatar:p.avatar, cadre:p.cadre}; renderLook();
   $('#p-pseudo').value=p.pseudo||''; $('#p-mot').value=p.mot||''; $('#p-niv').value=p.niveau||3; $('#p-car').value=p.caractere||3;
