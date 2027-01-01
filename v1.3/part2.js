@@ -536,16 +536,17 @@ function evalBid(hand){
   if(hand.some(isPetit)) s+=1.5;
   return s;
 }
+// Valeur de main (evalBid) à partir de laquelle un bot demande Petite, Garde, Garde sans, Garde contre.
+// Réglé par simulation : le preneur réussit environ une fois sur deux, sans que tout le monde passe trop souvent
+// (retour Marc). À refaire si l'écart ou le jeu des bots change.
+const BID_MIN={3:[23,30,38,42], 4:[21,25,35,40], 5:[15,18,26,32]};
 function botBidChoice(p, currentIdx){
   const s=evalBid(p.hand);
-  const n=G.n;
-  // seuils adaptés à la taille de main + soupçon d'aléa pour un comportement crédible
-  // (calibrés pour que les bots PRENNENT régulièrement — retour Marc : « tous les joueurs passent »)
-  const base = CFG[n].cards*0.72; // 3j≈17 · 4j≈13 · 5j≈11
+  // un soupçon d'aléa pour un comportement crédible
   const jitter = (Math.random()*6-3) + (p.level-2)*1.5;
   const v=s+jitter;
   let want=-1;
-  if(v>=base+17) want=3; else if(v>=base+11) want=2; else if(v>=base+5) want=1; else if(v>=base) want=0;
+  BID_MIN[G.n].forEach((min,idx)=>{ if(v>=min) want=idx; });
   if(want<=currentIdx) return null;
   return want;
 }

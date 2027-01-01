@@ -63,3 +63,8 @@ Les maquettes V0.x intermédiaires et le dossier de cadrage sont conservés dans
 - Cartes : vraies images pour tout le jeu, source et licence dans `cartes/SOURCE.md`.
 - Quitter une donne arrête maintenant réellement les bots de cette donne.
 - Les résultats de duplicate enregistrés avant cette correction gardent l'ancien calcul.
+
+## Enchères et écart des bots (janvier 2027)
+
+- Écart : le bot preneur met de côté ses figures exposées (sans leur Roi) et vide ses couleurs courtes, au lieu de jeter ses plus petites cartes.
+- Enchères : seuils par nombre de joueurs dans `BID_MIN` (`v1.3/part2.js`), réglés par simulation.

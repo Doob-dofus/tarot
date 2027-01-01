@@ -114,12 +114,19 @@ function botEcart(){
   p.hand.push(...G.chien); G.chien=[];
   const need=CFG[G.n].chien;
   const ok=c=>!isBout(c) && !(c.kind==='suit'&&c.rank===14);
-  // jette les cartes de couleur les plus faibles, puis atouts faibles si nécessaire
-  const cand=p.hand.filter(ok).sort((a,b)=>{
-    const va=(a.kind==='atout'? a.num*0.05 : a.pts) , vb=(b.kind==='atout'? b.num*0.05 : b.pts);
-    return va-vb;
-  });
-  G.ecart=cand.slice(0,need);
+  // Met à l'abri les points exposés (figures sans leur Roi) et vide les couleurs courtes ; un atout seulement s'il ne reste rien d'autre.
+  const rest=p.hand.filter(ok), pick=[];
+  while(pick.length<need){
+    const worth=c=>{
+      if(c.kind==='atout') return -100-c.num;
+      const king=p.hand.some(x=>x.kind==='suit'&&x.suit===c.suit&&x.rank===14);
+      const left=rest.filter(x=>x.suit===c.suit).length;
+      return c.pts*2 + (king? -6 : left<=need-pick.length? 5-left*.5 : 0);
+    };
+    rest.sort((a,b)=>worth(b)-worth(a));
+    pick.push(rest.shift());
+  }
+  G.ecart=pick;
   const ids=new Set(G.ecart.map(c=>c.id));
   p.hand=p.hand.filter(c=>!ids.has(c.id));
 }
