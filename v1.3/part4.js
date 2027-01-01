@@ -67,6 +67,7 @@ function updateProbaPanel(){
   $('#proba-chien').innerHTML=m.chien;
 }
 const THEMES={
+  club:   {felt:'#2f6630', dark:'#234f25', light:'#3c7a3d', name:'Table du club', scene:true},
   vif:    {felt:'#1f8f4e', dark:'#146b38', light:'#3cbf73', name:'Feutrine vive'},
   clair:  {felt:'#58bd7c', dark:'#43a262', light:'#83daa1', name:'Feutrine claire'},
   classic:{felt:'#4e9e6b', dark:'#3d8557', light:'#63b57f', name:'Feutrine classique'},
@@ -88,6 +89,8 @@ function applyTheme(id){
   const r=document.documentElement.style;
   r.setProperty('--felt',t.felt); r.setProperty('--felt-dark',t.dark); r.setProperty('--felt-light',t.light);
   store.set('tarot.theme',id);
+  document.body.classList.toggle('scene-club',!!t.scene);
+  if(!$('#screen-table').hidden && G.players){ renderSeats(); renderHand(); } else layout();
 }
 function renderSpeeds(){
   const row=$('#speed-row'); row.innerHTML='';
@@ -209,7 +212,9 @@ function quitToSelect(){
 /* init */
 bindUI(); layout(); ensureSeeds();
 fillForm(PROFILE); renderProfileChips();
-applyTheme(store.get('tarot.theme')||'vif');
+// « vif » était enregistré d'office : on présente une fois la table du club, chacun peut ensuite revenir à une feutrine
+if(!store.get('tarot.table.club')){ store.set('tarot.table.club',1); if((store.get('tarot.theme')||'vif')==='vif') store.set('tarot.theme','club'); }
+applyTheme(store.get('tarot.theme'));
 // profil déjà enregistré → on entre directement au club (retour Marc : « il ne garde pas mon profil »)
 if(savedProfile){ $('#screen-profile').hidden=true; showSelect(); }
 if(AUTO){ window.__target=+(location.hash.match(/n(\d+)/)||[0,12])[1]; const an=+(location.hash.match(/auto(?:dup)?(\d)/)||[0,5])[1]; startTable(an, AUTO_DUP?{dup:pickDuplicate(an)}:{}); }
