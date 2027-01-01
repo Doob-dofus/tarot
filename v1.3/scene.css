@@ -1,0 +1,19 @@
+/* Table du club : la pièce de la photo d'accueil, le jeu se déroule sur son tapis. */
+#scene{display:none;}
+.scene-club #scene{display:block; position:absolute; inset:0; overflow:hidden; background:#3b2412;}
+#scene .flou{position:absolute; inset:-40px; background:url(../menu/table-club.webp) 50% 50%/cover; filter:blur(22px) brightness(.72);}
+#room{position:absolute; left:0; top:0; width:1402px; height:1122px; transform-origin:0 0; transform:var(--room);
+  -webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 4%,#000 96%,transparent); -webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent),linear-gradient(transparent,#000 4%,#000 96%,transparent); mask-composite:intersect;}
+#room img{position:absolute; left:0; top:0; display:block;}
+#room .chaise{left:536px; top:778px; transform-origin:50% 100%; visibility:hidden;}
+.entering #room .chaise{visibility:visible;}
+#scene::after{content:""; position:absolute; inset:0; background:linear-gradient(transparent 52%,rgba(38,20,8,.62)); transition:opacity .5s;}
+.entering #scene::after{opacity:0;}
+.scene-club #felt{display:none;}
+.scene-club #table-wrap>:not(#scene){transition:opacity .45s;}
+.scene-club #table-wrap.entering>:not(#scene):not(#passer){opacity:0 !important; pointer-events:none !important;}
+.scene-club #table-wrap.entering{cursor:pointer;}
+#passer{position:absolute; right:18px; bottom:18px; z-index:30; padding:10px 20px; font-size:17px; font-weight:600;
+  color:#fdf3d8; background:rgba(43,33,24,.82); border:2px solid var(--brass); border-radius:22px;}
+#table-wrap:not(.entering) #passer{display:none;}

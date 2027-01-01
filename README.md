@@ -29,6 +29,13 @@ Les pages marquées « Bientôt » ou « À rédiger » sont des coquilles. Les 
 | V1.1 | `tarot_mvp_345_v1.1.html` | Correctifs des retours de Marc (19/10/2026) : Excuse jamais gardée pour le dernier pli (FFT), profil conservé d'une visite à l'autre, table dégagée du panneau d'info, couleurs rehaussées, explication des cartes non jouables |
 | V1.2 | `tarot_mvp_345_v1.2.html` | Retours du point du 30/10/2026 : règle de la couleur appelée (interdite à l'entame du 1er tour seulement), clic unique pour jouer, sens antihoraire, animations de pli, preneur et Roi appelé visibles, chien montré en Petite/Garde, cartes agrandies et main entièrement visible (PC, téléphone paysage, Z Fold), compteur de points sans fuite de l'écart, bots qui protègent le Petit, multicompte, **Duplicate V0** (vivier Garde/Garde sans, jamais deux fois la même donne, enchères libres, comparaison à poste égal) |
 
+## Table du club
+
+La table de la photo d'accueil sert de décor au jeu (thème `club` dans `THEMES`, actif par défaut ; les feutrines restent dans Pause et Paramètres).
+
+- `menu/table-club.webp` : la photo sans la boîte, le paquet, le jeton ni la chaise du premier plan ; `menu/chaise.webp` : cette chaise, détourée.
+- `v1.3/scene.js` et `v1.3/scene.css` : placement des joueurs sur les chaises et animation d'entrée (un clic ou une touche la passe ; ignorée si l'appareil demande moins d'animations).
+
 ## Historique complet du projet
 
 Les maquettes V0.x intermédiaires et le dossier de cadrage sont conservés dans l'espace Notion du projet.

@@ -41,7 +41,7 @@ function statsPage(){
 function settingsPage(){
   const chips=(k,list,cur)=>`<div class="m-chips">${list.map(([v,l])=>`<button class="chip${v===cur?' on':''}" aria-pressed="${v===cur}" data-set="${k}" data-v="${v}">${l}</button>`).join('')}</div>`;
   const off=(...l)=>`<div class="m-chips">${l.map(x=>`<button class="chip" disabled>${x}</button>`).join('')}</div>`;
-  return panel(`<h2>Table</h2>${chips('theme',Object.entries(THEMES).map(([id,t])=>[id,t.name]),store.get('tarot.theme')||'vif')}
+  return panel(`<h2>Table</h2>${chips('theme',Object.entries(THEMES).map(([id,t])=>[id,t.name]),store.get('tarot.theme'))}
     <h2>Vitesse de jeu</h2>${chips('speed',[[1.4,'Posé'],[1,'Standard'],[0.7,'Rapide']],SPEED)}
     <h2>Musique</h2>${chips('music',[['off','Pas de musique'],['on',"Musique d'ambiance"]],G.musicOn?'on':'off')}`)
   +panel(`<span class="m-soon">Bientôt</span><h2>Choix de la musique</h2>${off('Hard rock','Harmonica','Classique')}
