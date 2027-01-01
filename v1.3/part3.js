@@ -5,8 +5,10 @@ countRank=r=>hand.filter(c=>c.kind==='suit'&&c.rank===r).length;
   if(meTaker && !AUTO){
     toast(`Tu prends : appelle un ${RANK_LABEL[rank]} (avant le chien)`, 2600);
     G.called=await humanCall(choices, hand);
+    if(!alive()) return;
   }else{
     await T(900);
+    if(!alive()) return;
     // bot : appelle la couleur où il n'a pas le Roi et le moins de cartes
     const noKing=choices.filter(c=>!hand.some(x=>x.kind==='suit'&&x.suit===c.suit&&x.rank===c.rank));
     const pool=noKing.length?noKing:choices;
@@ -221,19 +223,62 @@ function sameTeam(a,b){
   const camp=attackCamp();
   return camp.includes(a)===camp.includes(b);
 }
+// Ce que le joueur i sait du camp de j. À 5, tant que l'appelé n'est pas révélé, lui seul connaît son camp.
+// Rend true (partenaire), false (adversaire) ou null (pas encore connu).
+function knownAlly(i, j){
+  if(i===j) return true;
+  if(G.n!==5 || G.partnerKnown) return sameTeam(i, j);
+  if(myCalledCard(G.players[i])) return j===G.taker;
+  if(j===G.taker) return false;
+  return null;
+}
+const suitCount=(p, suit)=>p.hand.filter(c=>c.kind==='suit'&&c.suit===suit).length;
+function myCalledCard(p){
+  if(G.n!==5 || !G.called || G.players.indexOf(p)===G.taker) return null;
+  return p.hand.find(c=>c.kind==='suit'&&c.suit===G.called.suit&&c.rank===G.called.rank) || null;
+}
+// Retour de Véronique : le roi appelé tombe dès que sa couleur est jouée, sauf avec 6 cartes ou plus
+// de cette couleur ; même dans ce cas il tombe si le cavalier ou la dame est déjà dans le pli.
+function calledToPlay(p, legal){
+  const mine=myCalledCard(p), lead=ledColor(G.trick);
+  if(!mine || !lead || lead.kind!=='suit' || lead.suit!==mine.suit || !legal.includes(mine)) return null;
+  const win=trickWinner(G.trick);
+  if(win.card.kind==='atout' && win.player!==G.taker) return null; // déjà coupé par la défense : il serait perdu
+  const figure=G.trick.some(t=>t.card.kind==='suit'&&t.card.suit===mine.suit&&t.card.rank>=12);
+  return suitCount(p, mine.suit)<6 || figure ? mine : null;
+}
+// Retour de Véronique : donner le Petit quand un partenaire tient le pli avec un atout au-delà du 15,
+// ou quand le partenaire est certain de gagner le pli. S'il ne reste plus d'atout ailleurs, on le garde pour le bout.
+function givePetit(p){
+  if(!G.trick.length || maxAtoutOutside(p)===0) return false;
+  const win=trickWinner(G.trick);
+  if(win.card.kind==='excuse' || knownAlly(G.players.indexOf(p), win.player)!==true) return false;
+  if(G.trick.length===G.n-1) return true;
+  return win.card.kind==='atout' && (win.card.num>15 || win.card.num>maxAtoutOutside(p));
+}
 function botPlayCard(p){
   const legal=legalPlays(p.hand);
-  const L=p.level||1;
   // FFT (tous niveaux) : jamais l'Excuse au dernier pli — avec 2 cartes en main, on s'en défausse
   // MAINTENANT, sinon elle serait forcée au dernier pli et changerait de camp (régression signalée par Marc)
   const excLegal=legal.find(c=>c.kind==='excuse');
   if(excLegal && legal.length>1 && p.hand.length===2) return excLegal;
   // Protection du Petit — TOUS niveaux (V1.2, cas de Karim filmé le 30/10) : on ne pose le Petit
   // que si l'on y est obligé ou si l'on est CERTAIN de remporter le pli (dernier à jouer et maître,
-  // ou plus aucun atout en circulation chez les autres).
+  // le Petit étant gardé pour le bout quand il ne reste plus d'atout chez les autres).
   const petitL=legal.find(isPetit);
+  const called=calledToPlay(p, legal);
+  if(called) return called;
+  if(petitL && givePetit(p)) return petitL;
   let base=legal;
   if(petitL && legal.length>1 && !petitSure(p, petitL)) base=legal.filter(c=>!isPetit(c));
+  const mine=myCalledCard(p), lead=ledColor(G.trick);
+  if(mine && lead && lead.suit===mine.suit && base.length>1) base=base.filter(c=>c!==mine); // la règle dit de la garder ce tour-ci
+  const card=botChoose(p, legal, base, excLegal);
+  // L'appelé qui ouvre lui-même la couleur appelée le fait avec la carte appelée (même règle des 6 cartes).
+  return (!G.trick.length && mine && card.suit===mine.suit && legal.includes(mine) && suitCount(p, mine.suit)<6) ? mine : card;
+}
+function botChoose(p, legal, base, excLegal){
+  const L=p.level||1;
   const pick=rnd(base);
   if(L===1) return pick; // débutant : légal aléatoire (mais ne brade plus le Petit)
   const trick=G.trick, lead=ledColor(trick);
@@ -277,7 +322,9 @@ function botPlayCard(p){
   }
   // EN COURS DE PLI
   const winners=pool.filter(c=>isWinning(c));
-  const partnerWinning=currentWin && sameTeam(currentWin.player, G.players.indexOf(p));
+  const me=G.players.indexOf(p), ally=currentWin ? knownAlly(me, currentWin.player) : false;
+  // camp encore inconnu : un défenseur suppose un partenaire, le preneur suppose un adversaire
+  const partnerWinning=ally===true || (ally===null && me!==G.taker);
   if(partnerWinning && L>=2){
     // charge le partenaire : carte à points non-bout la plus forte
     const give=pool.filter(nonBout).sort((a,b)=>b.pts-a.pts)[0];
@@ -310,9 +357,10 @@ function maxAtoutOutside(p){
 }
 function petitSure(p, petit){
   const sim=G.trick.concat([{player:G.players.indexOf(p), card:petit}]);
+  if(maxAtoutOutside(p)===0) return false;          // plus aucun atout dehors : il est imprenable, on le garde pour le bout
   if(trickWinner(sim).card!==petit) return false;   // il serait capturé tout de suite
   if(G.trick.length===G.n-1) return true;           // dernier à jouer et maître du pli
-  return maxAtoutOutside(p)===0;                    // plus aucun atout dehors
+  return false;
 }
 /* ---------- Animations : carte posée sur la table, pli qui part vers le gagnant ---------- */
 function wrapPoint(el){
@@ -427,6 +475,16 @@ function playHumanCard(c){
 /* ================================================================
    MARQUE FFT
    ================================================================ */
+// Valeur de la donne, positive pour l'attaque et négative pour la défense.
+// · Petit au bout : ±10 × contrat pour le camp qui fait le dernier pli, quel que soit le résultat.
+//   `petit` vaut +10 s'il s'ajoute au résultat du camp gagnant, −10 s'il en est déduit.
+// · Poignées : hors coefficient, toujours au camp qui gagne la donne, qui que ce soit qui les ait montrées.
+function dealValue({diff, coef, petitCamp=null, poignees=0, chelem=0}){
+  const sign=diff>=0?1:-1;
+  const petit=!petitCamp ? 0 : (petitCamp==='att')===(sign>0) ? 10 : -10;
+  const points=(25+Math.abs(diff)+petit)*coef;
+  return {v:Math.round(sign*(points+poignees)+chelem), petit, points};
+}
 function scoreDeal(){
   G.phase='score';
   const n=G.n, taker=G.taker, contract=CONTRACTS.find(c=>c.id===G.contract);
@@ -460,13 +518,12 @@ function scoreDeal(){
   const target=TARGET[nBouts];
   const diff=Math.round((ptsAtt-target)*2)/2;
   const success=diff>=0;
-  const base=(25+Math.abs(diff))*contract.coef;
   // petit au bout : le Petit dans le DERNIER pli → prime au camp vainqueur de ce pli
   const lastTrickWinner=G.trickLeader; // vainqueur du dernier pli
-  let petitPrime=0, petitCamp=null;
+  let petitCamp=null;
   // on retrouve le petit dans le dernier pli via tricksWon du vainqueur (dernières cartes)
   const lastCards=G.tricksWon[lastTrickWinner].slice(-n);
-  if(lastCards.some(isPetit)){ petitPrime=10*contract.coef; petitCamp=campAtt.includes(lastTrickWinner)?'att':'def'; }
+  if(lastCards.some(isPetit)) petitCamp=campAtt.includes(lastTrickWinner)?'att':'def';
   // poignées
   let poigneeAtt=0, poigneeDef=0;
   Object.entries(G.poignees).forEach(([i,pg])=>{
@@ -478,15 +535,9 @@ function scoreDeal(){
   const defAll = G.players.every((p,i)=>  campAtt.includes(i) ? (G.tricksWon[i]||[]).length===0 : true);
   let chelem=0;
   if(attAll) chelem=200; else if(defAll) chelem=-200;
-  let value=(success?1:-1)*base;
-  if(petitCamp==='att') value+=(success?1:-1)*petitPrime; else if(petitCamp==='def') value-=(success?1:-1)*petitPrime;
-  value+=(success?1:-1)*(poigneeAtt)- (success?1:-1)*poigneeDef*0; // primes poignée défense : déduites
-  if(poigneeDef) value-=(success?1:-1)*poigneeDef;
-  value+=chelem;
-  value=Math.round(value);
+  const {v, petit}=dealValue({diff, coef:contract.coef, petitCamp, poignees:poigneeAtt+poigneeDef, chelem});
   // --- marque par configuration ---
   const deltas=G.players.map(()=>0);
-  const v=Math.abs(value)* (success?1:-1);
   if(n===3){ deltas[taker]=2*v; G.players.forEach((_,i)=>{ if(i!==taker) deltas[i]=-v; }); }
   else if(n===4){ deltas[taker]=3*v; G.players.forEach((_,i)=>{ if(i!==taker) deltas[i]=-v; }); }
   else{
@@ -512,21 +563,20 @@ function scoreDeal(){
     ? `✅ ${G.players[taker].name} réussit sa ${contract.label}` : `❌ ${G.players[taker].name} chute sa ${contract.label}`;
   let html=`<table class="score-table">
     <tr><td>Points de l'attaque</td><td><b>${fmtPts(ptsAtt)}</b> / ${target} (${nBouts} bout${nBouts>1?'s':''})</td></tr>
-    <tr><td>Écart</td><td>${diff>=0?'+':''}${fmtPts(diff)}</td></tr>
-    <tr><td>Base (25 + |écart|) × ${contract.coef}</td><td>${base}</td></tr>`;
-  if(petitPrime) html+=`<tr><td>Petit au bout (${petitCamp==='att'?'attaque':'défense'})</td><td>${petitCamp==='att'?'+':'−'}${petitPrime}</td></tr>`;
-  if(poigneeAtt) html+=`<tr><td>Poignée attaque</td><td>+${poigneeAtt}</td></tr>`;
-  if(poigneeDef) html+=`<tr><td>Poignée défense</td><td>−${poigneeDef}</td></tr>`;
+    <tr><td>${success?'Partie gagnée de :':'Partie chutée de :'}</td><td><b>${fmtPts(Math.abs(diff))}</b></td></tr>`;
+  if(petit) html+=`<tr><td>Petit au bout</td><td>10 pour ${petitCamp==='att'?"l'attaque":'la défense'}</td></tr>`;
+  html+=`<tr><td>Calcul des points</td><td>(25 + ${fmtPts(Math.abs(diff))}${petit? (petit>0?' + 10':' − 10') : ''}) × ${contract.coef} = <b>${fmtPts((25+Math.abs(diff)+petit)*contract.coef)}</b></td></tr>`;
+  if(poigneeAtt+poigneeDef) html+=`<tr><td>Poignée (au camp gagnant)</td><td>+${poigneeAtt+poigneeDef}</td></tr>`;
   if(chelem) html+=`<tr><td>Chelem ${attAll?'attaque':'défense'} (non annoncé)</td><td>${chelem>0?'+':''}${chelem}</td></tr>`;
-  html+=`<tr class="total"><td>Valeur de la donne</td><td>${v>0?'+':''}${v}</td></tr></table>`;
-  html+=`<h3 style="margin-top:12px;">Marque (${n===3?'preneur ±2, défenseurs ∓1':n===4?'preneur ±3, défenseurs ∓1':G.alone?'seul ±4, défenseurs ∓1':'preneur ±2, appelé ±1, défenseurs ∓1'})</h3>
+  html+=`<tr class="total"><td>Résultat de la donne</td><td>${v>0?'+':''}${v}</td></tr></table>`;
+  html+=`<h3 style="margin-top:12px;">Résultats (${n===3?'preneur ±2, défenseurs ∓1':n===4?'preneur ±3, défenseurs ∓1':G.alone?'seul ±4, défenseurs ∓1':'preneur ±2, appelé ±1, défenseurs ∓1'})</h3>
     <table class="score-table">`;
   G.players.forEach((p,i)=>{
     html+=`<tr><td>${p.emoji} ${p.name}${i===G.me?' (toi)':''}${i===taker?' 👑':''}${n===5&&i===G.partner&&G.partnerKnown?' 🤝':''}</td>
       <td style="color:${deltas[i]>=0?'#2e7d32':'#c0392b'};font-weight:700;">${deltas[i]>=0?'+':''}${deltas[i]}</td>
       <td style="color:#7a6a55;">total ${G.marque[i]>=0?'+':''}${G.marque[i]}</td></tr>`;
   });
-  html+=`</table><p class="small-note">Ton rôle : <b>${role}</b> · somme des marques = ${deltas.reduce((a,b)=>a+b,0)} (contrôle)</p>`;
+  html+=`</table><p class="small-note">Ton rôle : <b>${role}</b> · somme des points = ${deltas.reduce((a,b)=>a+b,0)} (contrôle)</p>`;
   // --- duplicate : enregistrement au vivier / comparaison à poste égal ---
   const result={pid:PROFILE.id||'anon', pseudo:PROFILE.pseudo||'Moi', delta:deltas[G.me], role, contract:G.contract, takerName:G.players[taker].name, date:Date.now()};
   if(G.dup){

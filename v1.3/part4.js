@@ -11,11 +11,11 @@ function dupCompareHtml(entry, others, me){
   const all=pct(others), eq=pct(same);
   const lbl=x=>CONTRACTS.find(c=>c.id===x)?.label||x;
   let h=`<div class="dup-box"><h3>🏆 Duplicate ${entry.id} — même main que les joueurs précédents</h3>`;
-  h+=`<p style="font-size:15px;">Ta marque : <b style="color:${me.delta>=0?'#2e7d32':'#c0392b'}">${me.delta>=0?'+':''}${me.delta}</b> en ${me.role} (${lbl(me.contract)}).`;
+  h+=`<p style="font-size:15px;">Ton résultat : <b style="color:${me.delta>=0?'#2e7d32':'#c0392b'}">${me.delta>=0?'+':''}${me.delta}</b> en ${me.role} (${lbl(me.contract)}).`;
   if(eq!==null) h+=` À poste égal (${me.role.toLowerCase()}) : <b>mieux que ${eq} %</b> des ${same.length} joueur${same.length>1?'s':''}.`;
   else h+=` Tu es le premier à tenir cette main en ${me.role.toLowerCase()}.`;
-  // Ne pas présenter comme comparables les marques obtenues dans des rôles différents.
-  h+=`</p><table class="score-table"><tr><th>Joueur</th><th>Rôle</th><th>Contrat</th><th>Marque</th></tr>`;
+  // Ne pas présenter comme comparables les points obtenus dans des rôles différents.
+  h+=`</p><table class="score-table"><tr><th>Joueur</th><th>Rôle</th><th>Contrat</th><th>Points</th></tr>`;
   others.slice(-8).forEach(o=>{ h+=`<tr><td>${o.pseudo}</td><td>${o.role}</td><td>${lbl(o.contract)}</td><td>${o.delta>=0?'+':''}${o.delta}</td></tr>`; });
   h+=`<tr><td>Toi</td><td>${me.role}</td><td>${lbl(me.contract)}</td><td>${me.delta>=0?'+':''}${me.delta}</td></tr></table><p class="small-note">Comparaison locale, à rôle identique uniquement ; ce pourcentage indicatif ne constitue pas un classement FFT officiel. Enchères libres. Cette donne ne te sera plus resservie.</p></div>`;
   return h;
@@ -53,7 +53,7 @@ function renderStatsPanel(){
     ['Fois appelé (à 5)', s.appele], ['Poignées déclarées', s.poignees],
     ['Points gagnés', '+'+s.ptsPlus], ['Points perdus', '−'+s.ptsMoins],
     ['Petit au bout gagné', s.petitGagne], ['Petit au bout perdu', s.petitPerdu],
-    ['Marque à cette table', (G.marque?G.marque[G.me]:0)],
+    ['Points à cette table', (G.marque?G.marque[G.me]:0)],
   ];
   $('#stats-grid').innerHTML=rows.map(r=>`<div style="color:#7a6a55;">${r[0]}</div><div style="text-align:right;font-weight:700;">${r[1]}</div>`).join('');
 }
