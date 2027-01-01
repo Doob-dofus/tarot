@@ -22,6 +22,12 @@ const FRAMES={rouge:['Rouge','#c94f3d'],bleu:['Bleu','#2f6fb0'],turquoise:['Turq
 const frameId=p=>Object.hasOwn(FRAMES,p.cadre||'')?p.cadre:'rouge';
 const faceImg=a=>`<i class="face" style="background-position:${a.pos}"></i>`;
 const faceOf=p=>{ const a=AVATARS.find(a=>a.id===p.avatar); return a?faceImg(a):'🙂'; };
+const bigFace=p=>`<div class="m-face" style="--sc:${FRAMES[frameId(p)][1]}">${faceOf(p)}</div>`;
+// Choix de l'avatar et du cadre : sert dans la page Profil et dans le formulaire de création / modification.
+const lookPicker=p=>`<h3>Choisis ton avatar</h3><div class="m-avatars">${AVATARS.filter(a=>a.free).map(a=>{ const on=a.id===p.avatar;
+    return `<button type="button" class="${on?'on':''}" aria-pressed="${on}" data-avatar="${a.id}">${faceImg(a)}${a.name}</button>`; }).join('')}</div>
+  <h3>La couleur de ton cadre</h3><div class="m-chips">${Object.entries(FRAMES).map(([id,[n,c]])=>{ const on=id===frameId(p);
+    return `<button type="button" class="chip m-frame${on?' on':''}" aria-pressed="${on}" data-frame="${id}"><i style="background:${c}"></i>${n}</button>`; }).join('')}</div>`;
 let PROFILES = loadProfiles();
 let PROFILE = PROFILES.find(p=>p.id===store.get('tarot.current')) || null;
 if(AUTO) PROFILE = AUTO_DUP ? {id:'robot2', pseudo:'Robot 2', niveau:4, caractere:3} : {id:'robot', pseudo:'Robot témoin', niveau:4, caractere:3};

@@ -121,10 +121,17 @@ function showLargeHand(){
   $('#hand-overlay').hidden=false;
 }
 function bindUI(){
+  $('#p-look').onclick=e=>{
+    const b=e.target.closest('button'); if(!b) return;
+    e.stopPropagation(); // le menu enregistre tout de suite, pas le formulaire
+    const {avatar,frame}=b.dataset;
+    if(avatar) LOOK.avatar=avatar; else LOOK.cadre=frame;
+    renderLook(); $('#p-look').querySelector(avatar?`[data-avatar="${avatar}"]`:`[data-frame="${frame}"]`).focus({preventScroll:true});
+  };
   $('#p-niv').oninput=e=>$('#p-niv-val').textContent=NIV_LABELS[e.target.value];
   $('#p-car').oninput=e=>$('#p-car-val').textContent=CAR_LABELS[e.target.value];
   $('#btn-profile-ok').onclick=()=>{
-    const vals={pseudo:$('#p-pseudo').value.trim()||'Moi', niveau:+$('#p-niv').value, caractere:+$('#p-car').value, mot:$('#p-mot').value.trim()};
+    const vals={pseudo:$('#p-pseudo').value.trim()||'Moi', niveau:+$('#p-niv').value, caractere:+$('#p-car').value, mot:$('#p-mot').value.trim(), ...LOOK};
     if(EDIT && EDIT.id && PROFILES.some(p=>p.id===EDIT.id)) Object.assign(EDIT, vals);
     else{ EDIT={...EDIT, ...vals, id:'p'+Date.now().toString(36)}; PROFILES.push(EDIT); }
     PROFILE=EDIT; saveProfiles(); store.set('tarot.current', PROFILE.id);
@@ -154,7 +161,10 @@ function bindUI(){
   $('#btn-proba-close').onclick=()=>$('#proba-overlay').hidden=true;
   $('#btn-edit-profile').onclick=()=>{ abortDeal(); $('#screen-table').hidden=true; showProfile(); };
 }
+let LOOK={}; // avatar et cadre choisis dans le formulaire, enregistrés avec le reste
+function renderLook(){ $('#p-look').innerHTML=bigFace(LOOK)+lookPicker(LOOK); }
 function fillForm(p){
+  LOOK={avatar:p.avatar, cadre:p.cadre}; renderLook();
   $('#p-pseudo').value=p.pseudo||''; $('#p-mot').value=p.mot||''; $('#p-niv').value=p.niveau||3; $('#p-car').value=p.caractere||3;
   $('#p-niv-val').textContent=NIV_LABELS[p.niveau||3]; $('#p-car-val').textContent=CAR_LABELS[p.caractere||3];
 }

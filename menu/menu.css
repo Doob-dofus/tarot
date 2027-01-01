@@ -62,6 +62,7 @@ body:not(.on-table) #rotate-hint{display:none !important;}
 .m-id p{overflow-wrap:anywhere;}
 .m-face{flex:none; position:relative; width:104px; height:104px; display:grid; place-items:center; font-size:54px; border-radius:50%; background:var(--sc); border:3px solid var(--brass);}
 .m-face .face{position:absolute; inset:6px; width:auto;}
+#p-look{margin:18px 0;} #p-look h3,.m-id~h3{margin-top:16px;}
 .m-frame{display:flex; align-items:center; gap:8px;}
 .m-frame i{width:22px; height:22px; border-radius:50%; border:2px solid #fff;}
 .m-home footer .face{width:30px; margin-right:8px;}
