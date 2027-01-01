@@ -215,8 +215,9 @@ async function quitToSelect(){
 /* init */
 bindUI(); layout(); ensureSeeds();
 fillForm(PROFILE); renderProfileChips();
-// « vif » était enregistré d'office : on présente une fois la table du club, chacun peut ensuite revenir à une feutrine
-if(!store.get('tarot.table.club')){ store.set('tarot.table.club',1); if((store.get('tarot.theme')||'vif')==='vif') store.set('tarot.theme','club'); }
+// La table du club est proposée une fois à tout le monde, quel que soit l'ancien thème enregistré ; chacun peut ensuite revenir à une feutrine.
+// (clé v2 : la première version ne remplaçait que « vif » et laissait leur ancienne table aux autres profils)
+if(!store.get('tarot.table.club.v2') || !THEMES[store.get('tarot.theme')]){ store.set('tarot.table.club.v2',1); store.set('tarot.theme','club'); }
 applyTheme(store.get('tarot.theme'));
 // profil déjà enregistré → on entre directement au club (retour Marc : « il ne garde pas mon profil »)
 if(savedProfile){ $('#screen-profile').hidden=true; showSelect(); }
