@@ -106,3 +106,7 @@ body:not(.on-table) #rotate-hint{display:none !important;}
   #m-tutoriel{flex-wrap:wrap;}
 }
 @media (prefers-reduced-motion:reduce){.m-tile{transition:none;}}
+/* Choix de la table : la pièce en fond, l'animation d'entrée part de là. */
+.scene-club #screen-select{background:linear-gradient(rgba(38,20,8,.5),rgba(38,20,8,.68)),url(accueil.jpg) 50% 42%/cover;}
+#m-autres{display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; width:min(606px,92vw); padding:10px 14px; border-radius:14px; background:rgba(43,33,24,.82); color:var(--paper); font-size:16px; font-weight:600;}
+#m-autres .chip{min-height:44px; min-width:56px;}

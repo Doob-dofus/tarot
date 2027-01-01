@@ -31,7 +31,7 @@ Les pages marquées « Bientôt » ou « À rédiger » sont des coquilles. Les 
 
 ## Table du club
 
-La table de la photo d'accueil sert de décor au jeu (thème `club` dans `THEMES`, actif par défaut ; les feutrines restent dans Pause et Paramètres).
+La table de la photo d'accueil sert de décor au jeu (thème `club` dans `THEMES`, actif par défaut, et proposé une fois à ceux qui avaient une feutrine ; les feutrines restent dans Pause et Paramètres).
 
 - `menu/table-club.webp` : la photo sans la boîte, le paquet, le jeton ni la chaise du premier plan ; `menu/chaise.webp` : cette chaise, détourée.
 - `v1.3/scene.js` et `v1.3/scene.css` : placement des joueurs sur les chaises, animation d'entrée et, quand on quitte la table, de sortie (un clic ou une touche les passe ; ignorées si l'appareil demande moins d'animations).

@@ -191,7 +191,7 @@ app.append(home,page);
 const sProfile=$('#screen-profile'), sSelect=$('#screen-select'), sTable=$('#screen-table');
 sProfile.insertAdjacentHTML('afterbegin',bar('Mon profil','profil'));
 sSelect.insertAdjacentHTML('afterbegin',bar('Jouer','accueil'));
-sSelect.querySelector('.mode-row').insertAdjacentHTML('afterend','<button class="m-tile" id="m-tutoriel" data-go="jouer/tutoriel"><b>Tutoriel</b><span>Apprendre ou se perfectionner, leçon par leçon.</span><em>Bientôt</em></button>');
+sSelect.querySelector('.mode-row').insertAdjacentHTML('afterend','<div id="m-autres"><span>Mise, duplicate, club et concours :</span>'+[3,4,5].map(n=>`<button class="chip" data-go="jouer/${n}">À ${n}</button>`).join('')+'</div><button class="m-tile" id="m-tutoriel" data-go="jouer/tutoriel"><b>Tutoriel</b><span>Apprendre ou se perfectionner, leçon par leçon.</span><em>Bientôt</em></button>');
 
 /* ---------- Navigation ---------- */
 const origSelect=showSelect, origProfile=showProfile, origStart=startTable;
@@ -236,7 +236,7 @@ showProfile=()=>go('profil/modifier',cur==='table',cur!=='table');
 startTable=(n,opts)=>{ go('table'); return origStart(n,opts); };
 
 document.querySelectorAll('.mode-card').forEach(c=>{
-  c.onclick=()=>go('jouer/'+c.dataset.mode);
+  c.onclick=()=>PROFILE.id ? startTable(+c.dataset.mode) : go('jouer'); // droit à table, avec l'animation d'entrée
   c.tabIndex=0; c.setAttribute('role','button');
   c.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); c.click(); } };
 });
