@@ -47,3 +47,12 @@ Les maquettes V0.x intermédiaires et le dossier de cadrage sont conservés dans
 - Duplicate : chaque joueur reçoit la main du preneur initial, avec rotation des sièges et du donneur ; comparaison locale dans le même rôle. Les anciennes donnes dont le siège du preneur ne peut être établi sont masquées sans suppression.
 - Les enchères restent libres : recevoir la main du preneur initial ne garantit pas de devenir preneur au rejeu.
 - Les scores restent locaux au navigateur, incluent éventuellement des bots et ne constituent pas un classement FFT officiel. Tests sur téléphone réel et validation de Marc/Véronique nécessaires ; aucun serveur ni multijoueur.
+
+## Retours de Véronique (décembre 2026 – janvier 2027)
+
+- Score : le Petit au bout est toujours acquis au camp qui fait le dernier pli, y compris quand le contrat chute (36 points pour 51 en Garde, Petit au bout pour la défense : (25 + 15 + 10) × 2 = 100). Les poignées vont au camp gagnant.
+- Fin de donne : « Partie gagnée de / chutée de », « Calcul des points », « Résultats ».
+- Bots : le roi appelé tombe dès que sa couleur est jouée (sauf avec 6 cartes ou plus, et même alors si la dame ou le cavalier est joué) ; le Petit est donné sous l'atout fort d'un partenaire, ou gardé pour le bout quand il ne reste plus d'atout ailleurs.
+- Cartes : vraies images pour tout le jeu, source et licence dans `cartes/SOURCE.md`.
+- Quitter une donne arrête maintenant réellement les bots de cette donne.
+- Les résultats de duplicate enregistrés avant cette correction gardent l'ancien calcul.

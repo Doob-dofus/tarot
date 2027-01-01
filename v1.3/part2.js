@@ -175,8 +175,8 @@ function layout(){
   const railW=Math.round(Math.max(140, Math.min(210, W*0.15)));
   const perRow=Math.max(1, Math.floor((railW+6)/(btn+6)));
   const tbH=Math.ceil(7/perRow)*(btn+6);
-  const ch=Math.round(Math.max(62, Math.min(150, H*0.165, W*0.11)));  // cartes nettement plus grandes qu'en V1.1
-  const cw=Math.round(ch*0.69);
+  const ch=Math.round(Math.max(62, Math.min(170, H*(H>520?0.19:0.165), W*0.11)));  // cartes nettement plus grandes qu'en V1.1
+  const cw=Math.round(ch*0.52);                                       // proportions d'une vraie carte de tarot
   const areaW=W-railW-24;
   const handH=ch*1.5;                       // place réservée à la main, entièrement visible
   const top=12, bottomLimit=H-handH;
@@ -188,6 +188,7 @@ function layout(){
   const cy=Math.max(top+seatM+fh/2, (top+seatM*0.9 + bottomLimit-seatM*0.25)/2);
   Object.assign(L,{W,H,railW,ch,cw,fw,fh,cx,cy,seatM});
   const r=document.documentElement.style;
+  document.body.classList.toggle('small-cards', ch<110);
   r.setProperty('--card-w',cw+'px'); r.setProperty('--card-h',ch+'px');
   r.setProperty('--felt-w',fw+'px'); r.setProperty('--felt-h',fh+'px');
   r.setProperty('--felt-x',cx+'px'); r.setProperty('--felt-y',cy+'px');
@@ -232,6 +233,11 @@ function renderSlots(angles){
   renderTrick();
 }
 /* ---------- Rendu des cartes ---------- */
+// Images : jeu complet « Deck of french tarot playing cards » (voir cartes/SOURCE.md).
+const CARD_SUIT_FILE={'♠':'P','♥':'C','♦':'K','♣':'T'};
+const cardImg=c=>'cartes/'+(c.kind==='excuse' ? 'Exc' : c.kind==='atout' ? c.num+'AT'
+  : ({1:'A',11:'V',12:'C',13:'D',14:'R'}[c.rank]||c.rank)+CARD_SUIT_FILE[c.suit])+'.webp';
+const cardPreload=buildDeck().map(c=>{ const i=new Image(); i.src=cardImg(c); return i; }); // évite les cartes blanches à la 1ʳᵉ donne
 function cardEl(c, small=false){
   const el=document.createElement('div');
   el.className='card';
@@ -253,6 +259,15 @@ function cardEl(c, small=false){
       <div style="font-size:13px;font-weight:700;color:#7d5ba6;text-align:center;line-height:1.1;">L'EXCUSE<br><span class="star">★ bout ★</span></div>
       <div class="corner br" style="color:#7d5ba6;">EX<span class="s">★</span></div>`;
   }
+  const img=document.createElement('img');
+  img.className='face'; img.alt=cardName(c); img.draggable=false;
+  img.onerror=()=>img.remove(); // image indisponible : la carte dessinée en dessous reste visible
+  img.src=cardImg(c); el.appendChild(img);
+  // petits écrans : indice agrandi par-dessus l'image
+  const idx=document.createElement('span'); idx.className='idx';
+  idx.innerHTML=c.kind==='excuse' ? '★' : c.kind==='atout' ? c.num
+    : ({1:'1',11:'V',12:'C',13:'D',14:'R'}[c.rank]||c.rank)+`<i>${c.suit}</i>`;
+  el.appendChild(idx);
   el.dataset.cid=c.id;
   return el;
 }
@@ -262,8 +277,10 @@ function renderHand(){
   const n=hand.length; if(!n) return;
   // Éventail à arc unique (pivot sous la main) — cartes grandes et entièrement visibles
   const cw=L.cw||58, areaW=(L.W||window.innerWidth)-(L.railW||190)-24;
-  const step = n>1 ? Math.min(cw*0.62, (areaW*0.92-cw)/(n-1)) : 0;
   const totalArc = Math.min(34, n*2.1);
+  // la rotation autour du pivot élargit aussi l'éventail : sans la déduire, les cartes du bord sortaient de l'écran à 3 joueurs
+  const ch=L.ch||86, spread=2*3.4*ch*Math.sin(totalArc/2*Math.PI/180)+ch*0.3;
+  const step = n>1 ? Math.min(cw*0.62, (areaW*0.97-cw-spread)/(n-1)) : 0;
   const a0 = -totalArc/2, da = n>1? totalArc/(n-1) : 0;
   const x0 = -((n-1)*step)/2;
   const legal = (G.phase==='play' && G.turn===G.me && !AUTO) ? legalPlays(hand) : null;
@@ -370,7 +387,7 @@ function renderDonnePanel(){
   }
   if(G.dup) html=`<div class="row"><span>Donne</span><span class="badge dup">🏆 ${G.dup.id}</span></div>`+html;
   p.innerHTML=html;
-  $('#my-score').textContent='Marque : '+(G.marque? G.marque[G.me]:0);
+  $('#my-score').textContent='Points : '+(G.marque? G.marque[G.me]:0);
 }
 const fmtPts = x => (Math.round(x*2)/2).toString().replace('.',',');
 function attackCards(){
@@ -546,8 +563,10 @@ async function runBidding(deal){
   renderCrowns(); renderDonnePanel();
   await T(1200);
   clearBidTags();
-  if(G.n===5) await runCallKing();
-  await runChien();
+  if(!alive()) return;
+  if(G.n===5) await runCallKing(deal);
+  if(!alive()) return;
+  await runChien(deal);
 }
 function humanBid(currentIdx){
   if(AUTO){ const c=botBidChoice(G.players[G.me], currentIdx); return Promise.resolve(c===null?null:c); }
@@ -568,7 +587,8 @@ function humanBid(currentIdx){
 }
 
 /* ---------- Appel au Roi (5 joueurs) ---------- */
-async function runCallKing(){
+async function runCallKing(deal){
+  const alive=()=>deal===undefined||deal===G.dealId;
   G.phase='call';
   if(G.phase==='idle') return;
   const meTaker=G.taker===G.me;
