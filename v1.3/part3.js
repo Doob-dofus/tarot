@@ -16,7 +16,8 @@ countRank=r=>hand.filter(c=>c.kind==='suit'&&c.rank===r).length;
     G.called=pool[0];
     toast(`${G.players[G.taker].name} appelle le ${RANK_LABEL[rank]} de ${SUIT_NAME[G.called.suit]} ${G.called.suit}`, 2200);
   }
-  logEv(`Appel : ${RANK_LABEL[rank]} de ${SUIT_NAME[G.called.suit]} ${G.called.suit}`);
+  const appel=cardPhrase({kind:'suit',...G.called});
+  logPlayer(G.taker,`appelles ${appel}`,`appelle ${appel}`);
   // Le preneur possède lui-même la carte appelée → seul contre 4
   if(hand.some(c=>c.kind==='suit'&&c.suit===G.called.suit&&c.rank===G.called.rank)){
     G.alone=true; G.partner=G.taker; G.partnerKnown=true;
@@ -46,10 +47,10 @@ function humanCall(choices, hand){
    ================================================================ */
 async function runChien(deal){
   const alive=()=>deal===undefined||deal===G.dealId;
-  G.phase='chien';
+  G.phase='chien'; setActive(-1);
   const area=$('#chien-area'); area.innerHTML=''; area.hidden=true;
   if(G.contract==='petite' || G.contract==='garde'){
-    // V1.2 : le chien est ÉTALÉ en grand au centre de la table, visible par tous ~2 s (retour Marc 30/10)
+    // V1.2 : le chien est ÉTALÉ en grand au centre de la table, visible par tous 3 s une fois étalé, quelle que soit la vitesse de jeu (retour Marc 01/01)
     area.style.setProperty('--card-w', Math.round((L.cw||60)*1.3)+'px');
     area.style.setProperty('--card-h', Math.round((L.ch||86)*1.3)+'px');
     area.innerHTML='<div class="lbl">Le chien</div><div class="row"></div>';
@@ -60,8 +61,9 @@ async function runChien(deal){
       toast(`La carte appelée est au chien : ${G.players[G.taker].name} joue seul contre 4 !`, 2600);
       logEv('Carte appelée au chien : 1 contre 4'); renderDonnePanel(); renderCrowns();
     }
-    await T(2200);
+    await (AUTO ? T(3000) : sleep(3000));
     if(!alive()) return;
+    setActive(G.taker); // c'est lui qu'on attend pour l'écart
     area.hidden=true; area.innerHTML='';
     logEv(`Chien révélé (${G.chien.length} cartes)`);
     if(G.taker===G.me && !AUTO){
@@ -76,7 +78,7 @@ async function runChien(deal){
       if(!alive()) return;
     }else{
       toast(`${G.players[G.taker].name} fait son écart…`, 2000);
-      botEcart();
+      botEcart(); logPlayer(G.taker,'fais ton écart','fait son écart');
       await T(1600);
       if(!alive()) return;
     }
@@ -104,7 +106,7 @@ async function confirmEcart(){
   const hand=G.players[G.me].hand;
   G.ecart=hand.filter(c=>G.discardSel.has(c.id));
   G.players[G.me].hand=hand.filter(c=>!G.discardSel.has(c.id));
-  logEv(`Écart fait (${G.ecart.length} cartes)`);
+  logPlayer(G.me,'fais ton écart','fait son écart');
   G.phase='play-prep'; renderHand();
   await T(500);
   if(G._ecartDone){ const r=G._ecartDone; G._ecartDone=null; r(); }
@@ -132,13 +134,14 @@ function poigneeOf(hand){
   return null;
 }
 async function runPoignees(){
-  G.phase='poignee';
+  G.phase='poignee'; setActive(-1);
   for(let i=0;i<G.n;i++){
     const pg=poigneeOf(G.players[i].hand);
     if(!pg) continue;
     if(i===G.me){
+      setActive(i);
       const yes=await askPoignee(pg);
-      if(yes){ G.poignees[i]=pg; logEv(`Moi : ${pg.label} déclarée`); toast(`${pg.label} déclarée !`); }
+      if(yes){ G.poignees[i]=pg; logPlayer(i,`déclares une ${pg.label.toLowerCase()}`,`déclare une ${pg.label.toLowerCase()}`); toast(`${pg.label} déclarée !`); }
     }else if(Math.random()<0.9){
       G.poignees[i]=pg; logEv(`${G.players[i].name} déclare une ${pg.label.toLowerCase()}`);
       toast(`${G.players[i].name} : ${pg.label.toLowerCase()} !`, 2200); await T(1100);
@@ -429,6 +432,7 @@ async function runPlay(deal){
       await flyToSlot(i, card, from);
       if(!alive()) return;
       G.trick.push({player:i, card});
+      logPlayer(i,`joues ${cardPhrase(card)}`,`joue ${cardPhrase(card)}`);
       // révélation de l'appelé à 5
       if(G.n===5 && G.called && !G.partnerKnown && card.kind==='suit' && card.suit===G.called.suit && card.rank===G.called.rank){
         G.partner=i; G.partnerKnown=true;
@@ -456,13 +460,14 @@ async function runPlay(deal){
         G._excuseSwap=G._excuseSwap||[]; G._excuseSwap.push({from:win.player, to:exc.player});
       }
     }
-    logEv(`${G.players[win.player].name} remporte le pli`);
+    logPlayer(win.player,'remportes le pli','remporte le pli','pli');
     $('#slot-'+win.player).classList.add('glow'); setActive(win.player);
     await T(750);
     if(!alive()) return;
     await collectTrick(win.player); // les cartes se regroupent et partent vers le gagnant du pli
     G.trickNo++;
   }
+  if(alive()) setActive(-1);
   await T(600);
   if(alive()) scoreDeal();
 }
@@ -564,7 +569,7 @@ function scoreDeal(){
   let html=`<table class="score-table">
     <tr><td>Points de l'attaque</td><td><b>${fmtPts(ptsAtt)}</b> / ${target} (${nBouts} bout${nBouts>1?'s':''})</td></tr>
     <tr><td>${success?'Partie gagnée de :':'Partie chutée de :'}</td><td><b>${fmtPts(Math.abs(diff))}</b></td></tr>`;
-  if(petit) html+=`<tr><td>Petit au bout</td><td>10 pour ${petitCamp==='att'?"l'attaque":'la défense'}</td></tr>`;
+  if(petit) html+=`<tr><td>Petit au bout</td><td>10 × ${contract.coef} = <b>${10*contract.coef}</b> pour ${petitCamp==='att'?"l'attaque":'la défense'}</td></tr>`;
   html+=`<tr><td>Calcul des points</td><td>(25 + ${fmtPts(Math.abs(diff))}${petit? (petit>0?' + 10':' − 10') : ''}) × ${contract.coef} = <b>${fmtPts((25+Math.abs(diff)+petit)*contract.coef)}</b></td></tr>`;
   if(poigneeAtt+poigneeDef) html+=`<tr><td>Poignée (au camp gagnant)</td><td>+${poigneeAtt+poigneeDef}</td></tr>`;
   if(chelem) html+=`<tr><td>Chelem ${attAll?'attaque':'défense'} (non annoncé)</td><td>${chelem>0?'+':''}${chelem}</td></tr>`;

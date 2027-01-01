@@ -59,9 +59,9 @@ function renderStatsPanel(){
 }
 function updateProbaPanel(){
   const m={
-    3:{main:"À 3 : en moyenne <b>1 bout, 7 à 8 atouts</b>, 2 rois et 6 figures par main.", chien:"Chien de 6 : bout ≈ 1 chance sur 3,6 · roi ≈ 1 sur 2,8. Le chien renouvelle ¼ du jeu."},
-    4:{main:"À 4 : en moyenne <b>1 bout, 5 à 6 atouts</b>, 1 roi et 4 figures par main.", chien:"Chien de 6 : bout ≈ 21,6 % (≈ 1/4,6) · roi ≈ 27,9 % (≈ 1/3,6). Le chien renouvelle ⅓ du jeu."},
-    5:{main:"À 5 : un peu plus que la moyenne = <b>1 bout, 4 à 5 atouts</b>, 1 roi et 3 figures.", chien:"Chien de 3 : bout ≈ 11,2 % (≈ 1/9) · roi ≈ 14,8 % (≈ 1/7). Le chien renouvelle ⅕ du jeu."},
+    3:{main:"À 3, une main contient en moyenne <b>0,9 bout</b>, <b>6,5 atouts</b> et <b>4,9 figures, dont 1,2 Roi</b>.", chien:"Chien de 6 cartes : au moins un bout dans 22 % des donnes (1 sur 4,6), au moins un Roi dans 28 % (1 sur 3,6). Le chien renouvelle ¼ du jeu."},
+    4:{main:"À 4, une main contient en moyenne <b>0,7 bout</b>, <b>4,8 atouts</b> et <b>3,7 figures, dont 0,9 Roi</b>.", chien:"Chien de 6 cartes : au moins un bout dans 22 % des donnes (1 sur 4,6), au moins un Roi dans 28 % (1 sur 3,6). Le chien renouvelle ⅓ du jeu."},
+    5:{main:"À 5, une main contient en moyenne <b>0,6 bout</b>, <b>4 atouts</b> et <b>3,1 figures, dont 0,8 Roi</b>.", chien:"Chien de 3 cartes : au moins un bout dans 11 % des donnes (1 sur 9), au moins un Roi dans 15 % (1 sur 7). Le chien renouvelle ⅕ du jeu."},
   }[G.n];
   $('#proba-main').innerHTML=m.main;
   $('#proba-chien').innerHTML=m.chien;
@@ -213,7 +213,7 @@ function launchDuplicate(n){
 function abortDeal(keepTable=false){
   // abandon propre : le jeton change → toutes les boucles de la donne s'arrêtent
   G.dealId=(G.dealId||0)+1;
-  G.phase='idle';
+  G.phase='idle'; setActive(-1);
   ['#bid-bar','#call-bar','#poignee-overlay','#score-overlay','#hand-overlay','#peek'].forEach(s=>{ const e=$(s); if(e) e.hidden=true; });
   if(G._humanPlay){ const r=G._humanPlay; G._humanPlay=null; r(null); }
   if(G._ecartDone){ const r=G._ecartDone; G._ecartDone=null; r(); }

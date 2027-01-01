@@ -126,7 +126,7 @@ const PAGES={
     +tiles(tile('savoir/regles','Apprendre les bases','Les cartes, les enchères et le compte des points.'))
     +panel('<h2>Les différents jeux</h2><dl><dt>À 3</dt><dd>Seul contre deux, avec 24 cartes en main.</dd><dt>À 4</dt><dd>Seul contre trois. C’est la forme jouée en compétition individuelle.</dd><dt>À 5</dt><dd>Le preneur appelle un Roi et joue à deux contre trois.</dd><dt>En duplicate</dt><dd>Tu reçois une donne déjà jouée, puis tu compares ton résultat.</dd></dl>')},
   'savoir/regles':{t:'Règles du tarot',up:'savoir',h:()=>panel(RULES)},
-  'savoir/probabilites':{t:'Probabilités',up:'savoir',h:()=>panel(`<p>78 cartes : 21 atouts, l'Excuse et 56 cartes de couleur, dont 4 Rois et 16 figures en tout.</p>
+  'savoir/probabilites':{t:'Probabilités',up:'savoir',h:()=>panel(`<p>78 cartes : 21 atouts, l'Excuse et 56 cartes de couleur. Parmi elles, <b>16 figures, dont 4 Rois</b>.</p>
     <div class="m-scroll"><table class="score-table"><tr><th></th><th>À 3</th><th>À 4</th><th>À 5</th></tr>
     <tr><td>Bouts dans une main moyenne</td><td>0,9</td><td>0,7</td><td>0,6</td></tr>
     <tr><td>Atouts, sans l'Excuse</td><td>6,5</td><td>4,8</td><td>4,0</td></tr>
