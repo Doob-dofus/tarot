@@ -72,3 +72,11 @@ Les maquettes V0.x intermédiaires et le dossier de cadrage sont conservés dans
 - Joueur attendu : halo animé et nom sur fond doré, y compris pendant l'appel et l'écart.
 - Probabilités : « 16 figures, dont 4 Rois » ; les moyennes du panneau ❓ de la table sont alignées sur celles de la page « À savoir ».
 - Petit au bout vérifié à 3, 4 et 5 joueurs pour les quatre contrats : 10 × 1, 2, 4 ou 6, au camp du dernier pli. Le détail du calcul est affiché en fin de donne.
+
+## Chelem et Excuse (1er janvier 2027)
+
+D'après le [règlement FFT des donnes libres](https://fftarot.fr/assets/documents/ReglementFFT_DonnesLibres.pdf) :
+
+- Le chelem se compte sur les plis faits : l'Excuse gardée par un camp sans aucun pli ne l'annule plus, et elle vaut alors 4 points.
+- Un camp qui a fait tous les plis et entame le dernier avec l'Excuse le remporte ; le Petit est alors au bout s'il est joué à l'avant-dernier pli.
+- Excuse jouée sur un pli remporté par son propre camp : aucune carte n'est rendue à l'adversaire (il recevait un demi-point de trop).

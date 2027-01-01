@@ -445,8 +445,15 @@ async function runPlay(deal){
       renderTrick(); renderHand();
       await T(450);
     }
-    const win=trickWinner(G.trick);
+    let win=trickWinner(G.trick);
+    // FFT : un camp qui a fait tous les plis et entame le dernier avec l'Excuse le remporte (chelem)
+    const camp=attackCamp(), first=G.trick[0];
+    if(first.card.kind==='excuse' && !G.players.some(p=>p.hand.length) && G.trickWinners.every(i=>camp.includes(i)===camp.includes(first.player))){
+      win=first; G.excuseWins=true;
+    }
     G.trickLeader=win.player;
+    G.trickWinners.push(win.player);
+    if(G.trick.some(t=>isPetit(t.card))) G.petitTrick={no:G.trickNo, winner:win.player};
     const cards=G.trick.map(t=>t.card);
     G.tricksWon[win.player].push(...cards);
     // gestion Excuse : elle reste à son camp (sauf dernier pli)
@@ -506,29 +513,26 @@ function scoreDeal(){
   if(contract.id==='gs') attCards.push(...G.chien);
   if(contract.id==='gc') defCards.push(...G.chien);
   // échanges différés de l'Excuse : le camp qui l'a rendue donne une carte 0,5 en retour
+  let demi=0; // à ajouter aux points de l'attaque
   (G._excuseSwap||[]).forEach(sw=>{
+    if(campAtt.includes(sw.to)===campAtt.includes(sw.from)) return; // pli remporté par son propre camp : rien à rendre
     const giver = campAtt.includes(sw.to)? attCards : defCards;
     const recv  = campAtt.includes(sw.to)? defCards : attCards;
     const idx=giver.findIndex(c=>c.pts===0.5 && !isBout(c) && c.kind!=='excuse');
-    if(idx>=0){ recv.push(giver.splice(idx,1)[0]); }
+    if(idx>=0) recv.push(giver.splice(idx,1)[0]);
+    else demi=campAtt.includes(sw.to)? -.5 : .5; // aucune carte à rendre (aucun pli) : l'Excuse ne compte que 4 points
   });
   G._excuseSwap=[];
-  // Excuse jouée au dernier pli → elle change de camp (déjà restée chez le vainqueur du dernier pli : rien à faire,
-  // le retour automatique a été inhibé au dernier pli)
-  // un camp sans AUCUN pli ne peut conserver l'Excuse : elle part chez l'adversaire
-  const noTrick=(cards,playerSet)=> G.players.every((p,i)=>!playerSet.includes(i) || (G.tricksWon[i]||[]).length===0);
-  // (cas limite couvert implicitement par l'échange ci-dessus)
-  const ptsAtt=sumPts(attCards);
+  const ptsAtt=sumPts(attCards)+demi;
   const nBouts=attCards.filter(isBout).length;
   const target=TARGET[nBouts];
   const diff=Math.round((ptsAtt-target)*2)/2;
   const success=diff>=0;
   // petit au bout : le Petit dans le DERNIER pli → prime au camp vainqueur de ce pli
-  const lastTrickWinner=G.trickLeader; // vainqueur du dernier pli
+  // (chelem terminé par l'Excuse : le Petit est au bout s'il est joué à l'avant-dernier pli)
   let petitCamp=null;
-  // on retrouve le petit dans le dernier pli via tricksWon du vainqueur (dernières cartes)
-  const lastCards=G.tricksWon[lastTrickWinner].slice(-n);
-  if(lastCards.some(isPetit)) petitCamp=campAtt.includes(lastTrickWinner)?'att':'def';
+  const bout=G.trickNo-(G.excuseWins?2:1);
+  if(G.petitTrick && G.petitTrick.no>=bout) petitCamp=campAtt.includes(G.petitTrick.winner)?'att':'def';
   // poignées
   let poigneeAtt=0, poigneeDef=0;
   Object.entries(G.poignees).forEach(([i,pg])=>{
@@ -536,8 +540,9 @@ function scoreDeal(){
     if(inAtt) poigneeAtt+=pg.val; else poigneeDef+=pg.val;
   });
   // chelem (non annoncé : +200 ; le camp gagne TOUS les plis)
-  const attAll = G.players.every((p,i)=> !campAtt.includes(i) ? (G.tricksWon[i]||[]).length===0 : true);
-  const defAll = G.players.every((p,i)=>  campAtt.includes(i) ? (G.tricksWon[i]||[]).length===0 : true);
+  // On compte les plis faits, pas les cartes ramassées : l'Excuse reste à son camp même s'il n'a fait aucun pli.
+  const attAll = G.trickWinners.every(i=>campAtt.includes(i));
+  const defAll = G.trickWinners.every(i=>!campAtt.includes(i));
   let chelem=0;
   if(attAll) chelem=200; else if(defAll) chelem=-200;
   const {v, petit}=dealValue({diff, coef:contract.coef, petitCamp, poignees:poigneeAtt+poigneeDef, chelem});
