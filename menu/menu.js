@@ -17,19 +17,9 @@ const shell=(intro,list)=>panel(`<span class="m-soon">Bientôt</span><p>${intro}
 
 /* ---------- Contenus ---------- */
 const lockedAvatars=()=>`<div class="m-avatars">${AVATARS.filter(a=>!a.free).map(a=>`<div>${faceImg(a)}${a.name}</div>`).join('')}</div>`;
-const bigFace=()=>`<div class="m-face" style="--sc:${FRAMES[frameId(PROFILE)][1]}">${faceOf(PROFILE)}</div>`;
-const idCard=()=>`<div class="m-id">${bigFace()}<div><h2>${PROFILE.id?esc(PROFILE.pseudo):'Bienvenue au club'}</h2>${PROFILE.mot?`<p>« ${esc(PROFILE.mot)} »</p>`:''}</div></div>`;
+const idCard=()=>`<div class="m-id">${bigFace(PROFILE)}<div><h2>${PROFILE.id?esc(PROFILE.pseudo):'Bienvenue au club'}</h2>${PROFILE.mot?`<p>« ${esc(PROFILE.mot)} »</p>`:''}</div></div>`;
 
-function avatarPage(){
-  const mine=frameId(PROFILE);
-  return panel(idCard()+`<p class="small-note">${PROFILE.id?"Ton choix est enregistré tout de suite. C'est ainsi que tu apparais à la table.":'Choisis ton avatar, puis crée ton profil pour le garder.'}</p>`)
-  +(PROFILE.id?'':`<button class="cta" data-go="profil/modifier">Créer mon profil</button>`)
-  +panel(`<h2>Mon avatar</h2><div class="m-avatars">${AVATARS.filter(a=>a.free).map(a=>{ const on=a.id===PROFILE.avatar;
-      return `<button class="${on?'on':''}" aria-pressed="${on}" data-avatar="${a.id}">${faceImg(a)}${a.name}</button>`; }).join('')}</div>
-    <h2>La couleur de mon cadre</h2><div class="m-chips">${Object.entries(FRAMES).map(([id,[n,c]])=>
-      `<button class="chip m-frame${id===mine?' on':''}" aria-pressed="${id===mine}" data-frame="${id}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`)
-  +panel(`<span class="m-soon">Bientôt</span><h2>Les atouts</h2><p>À débloquer en jouant, ou dans la boutique.</p>${lockedAvatars()}`);
-}
+const myLook=()=>panel(idCard()+`<p class="small-note">${PROFILE.id?"Touche un avatar ou une couleur : c'est enregistré tout de suite, et c'est ainsi que tu apparais à la table.":'Choisis ton avatar, puis crée ton profil pour le garder.'}</p>${lookPicker(PROFILE)}`);
 // Sans profil, le choix reste en mémoire et part avec le profil à sa création.
 function customize(k,v){ PROFILE[k]=v; if(PROFILE.id) saveProfiles(); }
 
@@ -98,14 +88,14 @@ const FREE_NOW=panel("<p>Les montants en tarocoins restent à définir. Dans cet
 
 /* ---------- Plan des pages : titre, page parente, contenu ---------- */
 const PAGES={
-  'profil':{t:'Profil',up:'accueil',h:()=>panel(idCard())+tiles(
+  'profil':{t:'Profil',up:'accueil',h:()=>myLook()+tiles(
       tile('profil/modifier',PROFILE.id?'Modifier mon profil':'Créer mon profil','Pseudo, petit mot, niveau et caractère. Plusieurs profils sont possibles sur cet appareil.'),
       tile('profil/statistiques','Mes statistiques','Donnes jouées, contrats réussis, points et petits au bout.'),
-      tile('profil/avatars','Mon avatar','Choisis ta figure et la couleur de ton cadre.'),
+      tile('profil/avatars','Avatars à débloquer','Dix atouts, du Bateleur au Monde.',{soon:1}),
       tile('parametres','Mon tapis de table','La table du club ou une feutrine de couleur, à choisir dans les paramètres.'))
     +shell("La fiche profil du Canva sera complétée avec ces éléments.",['Prénom (facultatif)','Le décile où tu penses être, comparé à tes vrais résultats'])},
   'profil/statistiques':{t:'Mes statistiques',up:'profil',h:statsPage},
-  'profil/avatars':{t:'Mon avatar',up:'profil',h:avatarPage},
+  'profil/avatars':{t:'Avatars à débloquer',up:'profil',h:()=>panel(`<span class="m-soon">Bientôt</span><p>À débloquer en jouant, ou dans la boutique.</p>${lockedAvatars()}`)},
 
   'acheter':{t:'Acheter',up:'accueil',h:()=>tiles(
       tile('acheter/tarocoins','Tarocoins','La monnaie du club, pour miser et jouer.',{soon:1}),
