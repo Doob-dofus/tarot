@@ -1,4 +1,4 @@
-# 🃏 Tarot du Club — maquettes du MVP
+# 🃏 Tarot Marco — maquettes du MVP
 
 Application mobile de tarot français (projet en cadrage) — règles officielles FFT.
 

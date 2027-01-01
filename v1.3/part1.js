@@ -1,6 +1,6 @@
 
 /* ================================================================
-   TAROT DU CLUB — MVP unifié 3 / 4 / 5 joueurs
+   TAROT MARCO — MVP unifié 3 / 4 / 5 joueurs
    Moteur FFT : distribution par 3, enchères, chien/écart, appel au
    Roi (à 5), plis (fournir / couper / surcouper), Excuse, poignées,
    petit au bout, marque officielle par configuration.

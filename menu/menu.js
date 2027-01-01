@@ -182,7 +182,7 @@ const PAGES={
 const app=$('#app');
 const bar=(t,up,label='Retour')=>`<div class="m-bar"><button data-up="${up}">← ${label}</button><h1 tabindex="-1">${t}</h1><button data-go="accueil">Accueil</button></div>`;
 const home=document.createElement('div'); home.className='m-home'; home.hidden=true;
-home.innerHTML=`<header><h1>Tarot du Club</h1><nav aria-label="Menu principal">
+home.innerHTML=`<header><h1>Tarot Marco</h1><nav aria-label="Menu principal">
   <button data-go="profil">Profil</button><button data-go="acheter">Acheter</button><button class="go" data-go="jouer">Jouer</button><button data-go="savoir">À savoir</button><button data-go="promotions">Promotions</button></nav></header>
   <div class="m-hero"><div class="m-promos"><button data-go="promotions/jour">Promo du jour</button><button data-go="promotions/jetons">Jetons journaliers gratuits</button><button data-go="promotions/chance">Tentez votre chance</button></div></div>
   <footer><span id="m-who"></span><button data-go="parametres">Paramètres</button><button data-go="cgu">CGU</button></footer>`;
