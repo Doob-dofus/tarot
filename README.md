@@ -12,7 +12,7 @@ Publié via GitHub Pages : <https://doob-dofus.github.io/tarot/>
 
 L'application s'ouvre sur une page d'accueil. Les pages sont décrites dans `menu/menu.js` (objet `PAGES`) et mises en forme dans `menu/menu.css` ; les écrans du jeu restent dans `v1.3/`.
 
-- **Profil** : créer / modifier (dont un petit mot), statistiques, choix de l'avatar parmi les 10 figures gratuites et couleur du cadre (listes `AVATARS` et `FRAMES` dans `v1.3/part2.js`) ; les 10 atouts restent à débloquer
+- **Profil** : créer / modifier (avatar parmi les 10 figures gratuites, couleur du cadre, petit mot ; listes `AVATARS` et `FRAMES` dans `v1.3/part2.js`), statistiques ; les 10 atouts restent à débloquer
 - **Acheter** : tarocoins, avatars, tables et dos de cartes, articles
 - **Jouer** : à 3, 4 ou 5 (une donne avec choix de la mise, duplicate, club, concours du jour, concours de la semaine), tutoriel
 - **À savoir** : débuter, règles, probabilités, aide, contacter
