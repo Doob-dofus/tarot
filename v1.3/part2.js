@@ -9,6 +9,19 @@ atch(e){}
   }
   return list;
 }
+/* ---------- Avatars et cadres (catalogue validé le 23/08/2026, images dans menu/avatars.jpg) ---------- */
+// Le profil enregistre l'identifiant : on peut compléter la liste, mais pas changer un identifiant ni l'ordre (place dans l'image, 5 par ligne).
+const AVATARS=[
+  ['roi-pique','Roi de pique'],['dame-pique','Dame de pique'],['valet-pique','Valet de pique'],['roi-coeur','Roi de cœur'],['dame-coeur','Dame de cœur'],
+  ['cavalier-coeur','Cavalier de cœur'],['dame-carreau','Dame de carreau'],['valet-carreau','Valet de carreau'],['roi-trefle','Roi de trèfle'],['cavalier-trefle','Cavalier de trèfle'],
+  ['bateleur','Le Bateleur'],['papesse','La Papesse'],['imperatrice',"L'Impératrice"],['empereur',"L'Empereur"],['chariot','Le Chariot'],
+  ['force','La Force'],['etoile',"L'Étoile"],['soleil','Le Soleil'],['excuse',"L'Excuse"],['monde','Le Monde'],
+].map(([id,name],i)=>({id,name,free:i<10,pos:`${i%5*25}% ${Math.floor(i/5)*100/3}%`}));
+// Pas d'orange : à la table, il désigne le preneur.
+const FRAMES={rouge:['Rouge','#c94f3d'],bleu:['Bleu','#2f6fb0'],turquoise:['Turquoise','#1e9aa0'],vert:['Vert','#2f8f57'],violet:['Violet','#7d4fa3'],rose:['Rose','#d9679a'],noir:['Noir','#2b2118']};
+const frameId=p=>Object.hasOwn(FRAMES,p.cadre||'')?p.cadre:'rouge';
+const faceImg=a=>`<i class="face" style="background-position:${a.pos}"></i>`;
+const faceOf=p=>{ const a=AVATARS.find(a=>a.id===p.avatar); return a?faceImg(a):'🙂'; };
 let PROFILES = loadProfiles();
 let PROFILE = PROFILES.find(p=>p.id===store.get('tarot.current')) || null;
 if(AUTO) PROFILE = AUTO_DUP ? {id:'robot2', pseudo:'Robot 2', niveau:4, caractere:3} : {id:'robot', pseudo:'Robot témoin', niveau:4, caractere:3};
@@ -156,7 +169,7 @@ function pickBots(){
 }
 function setupPlayers(){
   const bots = pickBots();
-  G.players = [{name:PROFILE.pseudo||'Moi', emoji:'🙂', color:'#c94f3d', level:AUTO?3:0, human:!AUTO}];
+  G.players = [{name:PROFILE.pseudo||'Moi', emoji:faceOf(PROFILE), color:FRAMES[frameId(PROFILE)][1], level:AUTO?3:0, human:!AUTO}];
   bots.forEach(b=>G.players.push(b));
   G.me=0;
 }

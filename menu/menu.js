@@ -16,10 +16,22 @@ const panel=h=>`<div class="panel">${h}</div>`;
 const shell=(intro,list)=>panel(`<span class="m-soon">Bientôt</span><p>${intro}</p>${list?`<h3>Ce que tu y trouveras</h3><ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}`);
 
 /* ---------- Contenus ---------- */
-const AVATARS=['Roi de pique','Dame de pique','Valet de pique','Roi de cœur','Dame de cœur','Cavalier de cœur','Dame de carreau','Valet de carreau','Roi de trèfle','Cavalier de trèfle',
-  'Le Bateleur','La Papesse',"L'Impératrice","L'Empereur",'Le Chariot','La Force',"L'Étoile",'Le Soleil',"L'Excuse",'Le Monde'];
-const avatars=(from,to)=>`<div class="m-avatars">${AVATARS.slice(from,to).map((n,k)=>{ const i=from+k;
-  return `<div><i style="background-position:${i%5*25}% ${Math.floor(i/5)*100/3}%"></i>${n}</div>`; }).join('')}</div>`;
+const lockedAvatars=()=>`<div class="m-avatars">${AVATARS.filter(a=>!a.free).map(a=>`<div>${faceImg(a)}${a.name}</div>`).join('')}</div>`;
+const bigFace=()=>`<div class="m-face" style="--sc:${FRAMES[frameId(PROFILE)][1]}">${faceOf(PROFILE)}</div>`;
+const idCard=()=>`<div class="m-id">${bigFace()}<div><h2>${PROFILE.id?esc(PROFILE.pseudo):'Bienvenue au club'}</h2>${PROFILE.mot?`<p>« ${esc(PROFILE.mot)} »</p>`:''}</div></div>`;
+
+function avatarPage(){
+  const mine=frameId(PROFILE);
+  return panel(idCard()+`<p class="small-note">${PROFILE.id?"Ton choix est enregistré tout de suite. C'est ainsi que tu apparais à la table.":'Choisis ton avatar, puis crée ton profil pour le garder.'}</p>`)
+  +(PROFILE.id?'':`<button class="cta" data-go="profil/modifier">Créer mon profil</button>`)
+  +panel(`<h2>Mon avatar</h2><div class="m-avatars">${AVATARS.filter(a=>a.free).map(a=>{ const on=a.id===PROFILE.avatar;
+      return `<button class="${on?'on':''}" aria-pressed="${on}" data-avatar="${a.id}">${faceImg(a)}${a.name}</button>`; }).join('')}</div>
+    <h2>La couleur de mon cadre</h2><div class="m-chips">${Object.entries(FRAMES).map(([id,[n,c]])=>
+      `<button class="chip m-frame${id===mine?' on':''}" aria-pressed="${id===mine}" data-frame="${id}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`)
+  +panel(`<span class="m-soon">Bientôt</span><h2>Les atouts</h2><p>À débloquer en jouant, ou dans la boutique.</p>${lockedAvatars()}`);
+}
+// Sans profil, le choix reste en mémoire et part avec le profil à sa création.
+function customize(k,v){ PROFILE[k]=v; if(PROFILE.id) saveProfiles(); }
 
 let statsN=4;
 function statsPage(){
@@ -86,13 +98,14 @@ const FREE_NOW=panel("<p>Les montants en tarocoins restent à définir. Dans cet
 
 /* ---------- Plan des pages : titre, page parente, contenu ---------- */
 const PAGES={
-  'profil':{t:'Profil',up:'accueil',h:()=>tiles(
-      tile('profil/modifier',PROFILE.id?'Modifier mon profil':'Créer mon profil','Pseudo, niveau et caractère. Plusieurs profils sont possibles sur cet appareil.'),
+  'profil':{t:'Profil',up:'accueil',h:()=>panel(idCard())+tiles(
+      tile('profil/modifier',PROFILE.id?'Modifier mon profil':'Créer mon profil','Pseudo, petit mot, niveau et caractère. Plusieurs profils sont possibles sur cet appareil.'),
       tile('profil/statistiques','Mes statistiques','Donnes jouées, contrats réussis, points et petits au bout.'),
-      tile('profil/avatars','Mon avatar','La galerie des figures et des atouts.',{soon:1}))
-    +shell("La fiche profil du Canva sera complétée avec ces éléments.",['Prénom (facultatif)','Un petit mot pour te présenter','Le décile où tu penses être, comparé à tes vrais résultats'])},
+      tile('profil/avatars','Mon avatar','Choisis ta figure et la couleur de ton cadre.'),
+      tile('parametres','Mon tapis de table','Cinq couleurs à choisir dans les paramètres.'))
+    +shell("La fiche profil du Canva sera complétée avec ces éléments.",['Prénom (facultatif)','Le décile où tu penses être, comparé à tes vrais résultats'])},
   'profil/statistiques':{t:'Mes statistiques',up:'profil',h:statsPage},
-  'profil/avatars':{t:'Mon avatar',up:'profil',h:()=>panel(`<span class="m-soon">Choix de l'avatar bientôt possible</span><h2>Les figures</h2><p>Disponibles pour tous.</p>${avatars(0,10)}<h2>Les atouts</h2><p>À débloquer en jouant, ou dans la boutique.</p>${avatars(10,20)}`)},
+  'profil/avatars':{t:'Mon avatar',up:'profil',h:avatarPage},
 
   'acheter':{t:'Acheter',up:'accueil',h:()=>tiles(
       tile('acheter/tarocoins','Tarocoins','La monnaie du club, pour miser et jouer.',{soon:1}),
@@ -101,7 +114,7 @@ const PAGES={
       tile('acheter/articles','Articles','Jeu de 78 cartes, tee-shirt, porte-clef.',{soon:1}))},
   'acheter/tarocoins':{t:'Tarocoins',up:'acheter',h:()=>shell("Les tarocoins sont la monnaie du club. Ils servent à miser pour jouer. Chaque jour, tu en reçois de quoi jouer environ 5 parties. Chaque victoire te rend de quoi en rejouer une : avec 4 victoires, tu peux refaire 4 parties.",['Ton solde de tarocoins','Les lots à acheter (tarifs à définir)'])
     +tiles(tile('promotions/jetons','Jetons journaliers gratuits','Des tarocoins offerts chaque jour.',{soon:1}))},
-  'acheter/avatars':{t:'Avatars',up:'acheter',h:()=>panel(`<span class="m-soon">Bientôt</span><p>Ces avatars pourront aussi se débloquer en jouant.</p>${avatars(10,20)}`)},
+  'acheter/avatars':{t:'Avatars',up:'acheter',h:()=>panel(`<span class="m-soon">Bientôt</span><p>Ces avatars pourront aussi se débloquer en jouant.</p>${lockedAvatars()}`)},
   'acheter/decors':{t:'Tables et dos de cartes',up:'acheter',h:()=>shell('De nouveaux décors pour personnaliser la table.',['Tapis de table','Dos de cartes'])+tiles(tile('parametres','Tapis déjà disponibles','Cinq couleurs à choisir dans les paramètres.'))},
   'acheter/articles':{t:'Articles',up:'acheter',h:()=>shell('De vrais objets, à recevoir chez toi.',['Jeu de tarot de 78 cartes','Tee-shirt','Porte-clef'])},
 
@@ -197,7 +210,7 @@ function render(r){
   document.body.classList.toggle('on-table',r==='table');
   if(r==='table'){ sTable.hidden=false; return; }
   let el;
-  if(r==='accueil'){ el=home; home.hidden=false; $('#m-who').textContent=PROFILE.id?`Joueur : ${PROFILE.pseudo}`:'Bienvenue au club'; }
+  if(r==='accueil'){ el=home; home.hidden=false; $('#m-who').innerHTML=(PROFILE.avatar?faceOf(PROFILE):'')+(PROFILE.id?`Joueur : ${esc(PROFILE.pseudo)}`:'Bienvenue au club'); }
   else if(r==='jouer'){ el=sSelect; origSelect(); }
   else if(r==='profil/modifier'){ el=sProfile; origProfile(); }
   else{ const p=PAGES[r]; el=page; page.hidden=false; page.innerHTML=bar(p.t,p.up)+`<div class="m-body">${p.h()}</div>`; }
@@ -231,6 +244,8 @@ app.addEventListener('click',e=>{
   if(d.go) go(d.go);
   else if(d.play) startTable(+d.play);
   else if(d.dup) startTable(+d.dup,{dup:pickDuplicate(+d.dup)});
+  else if(d.avatar){ customize('avatar',d.avatar); refresh(`[data-avatar="${d.avatar}"]`); }
+  else if(d.frame){ customize('cadre',d.frame); refresh(`[data-frame="${d.frame}"]`); }
   else if(d.stats){ statsN=+d.stats; refresh(`[data-stats="${d.stats}"]`); }
   else if(d.set){
     if(d.set==='theme') applyTheme(d.v);

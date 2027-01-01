@@ -49,9 +49,22 @@ body:not(.on-table) #rotate-hint{display:none !important;}
 .m-stats div{background:#f1e7d3; border-radius:10px; padding:10px 12px; font-size:15px; color:#5d4c38;}
 .m-stats b{display:block; font-size:28px; color:var(--ink); line-height:1.15;}
 .m-avatars{display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin:10px 0 18px;}
-.m-avatars div{text-align:center; font-size:14px; line-height:1.2;}
-.m-avatars i{display:block; width:100%; max-width:110px; aspect-ratio:1; margin:0 auto 5px; border-radius:50%; border:2px solid var(--brass);
-  background:url(avatars.jpg); background-size:500% 400%;}
+/* Visage d'un avatar : sert dans les menus, à la table et dans la feuille de score. */
+.face{display:inline-block; width:1.5em; aspect-ratio:1; vertical-align:middle; border-radius:50%; background:url(avatars.jpg); background-size:500% 400%;}
+.seat .avatar .face{position:absolute; inset:4px; width:auto;}
+.m-avatars>*{text-align:center; font-size:14px; line-height:1.2;}
+.m-avatars .face{display:block; width:100%; max-width:110px; margin:0 auto 5px; border:2px solid var(--brass);}
+.m-avatars button{padding:6px 2px; color:var(--ink); background:none; border:3px solid transparent; border-radius:14px;}
+.m-avatars button:hover{background:#f1e7d3;}
+.m-avatars .on{background:#fff; border-color:var(--accent); font-weight:700;}
+.m-avatars div .face{opacity:.6;}
+.m-id{display:flex; align-items:center; gap:18px;}
+.m-id p{overflow-wrap:anywhere;}
+.m-face{flex:none; position:relative; width:104px; height:104px; display:grid; place-items:center; font-size:54px; border-radius:50%; background:var(--sc); border:3px solid var(--brass);}
+.m-face .face{position:absolute; inset:6px; width:auto;}
+.m-frame{display:flex; align-items:center; gap:8px;}
+.m-frame i{width:22px; height:22px; border-radius:50%; border:2px solid #fff;}
+.m-home footer .face{width:30px; margin-right:8px;}
 .m-body textarea,.m-body input[type=email]{width:100%; font:18px/1.4 inherit; font-family:inherit; padding:8px 12px; border-radius:8px; border:2px solid #d8cbb6; background:#fff;}
 .m-body .cta:disabled{opacity:.5; cursor:default;}
 
@@ -86,7 +99,7 @@ body:not(.on-table) #rotate-hint{display:none !important;}
   .m-home nav .go{grid-column:1/-1; order:-1; min-height:58px; font-size:23px;}
   .m-promos{left:12px;} .m-hero{background-position:50% 100%;}
   .m-bar{padding:8px;} .m-bar h1{font-size:20px;} .m-bar button{padding:0 10px; font-size:16px;}
-  .m-avatars{gap:8px;} .m-avatars div{font-size:12px;}
+  .m-avatars{gap:8px; grid-template-columns:repeat(4,1fr);} .m-avatars>*{font-size:12px;}
   .panel{padding:18px 16px;} .m-scroll .score-table td,.m-scroll .score-table th{padding:4px 5px;}
   .mode-card{width:92vw; display:grid; grid-template-columns:54px 1fr; column-gap:12px; text-align:left; padding:10px 16px;}
   .mode-card .big{grid-row:1/3; align-self:center;} .mode-row{gap:12px;}

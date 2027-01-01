@@ -121,9 +121,9 @@ function bindUI(){
   $('#p-niv').oninput=e=>$('#p-niv-val').textContent=NIV_LABELS[e.target.value];
   $('#p-car').oninput=e=>$('#p-car-val').textContent=CAR_LABELS[e.target.value];
   $('#btn-profile-ok').onclick=()=>{
-    const vals={pseudo:$('#p-pseudo').value.trim()||'Moi', niveau:+$('#p-niv').value, caractere:+$('#p-car').value};
+    const vals={pseudo:$('#p-pseudo').value.trim()||'Moi', niveau:+$('#p-niv').value, caractere:+$('#p-car').value, mot:$('#p-mot').value.trim()};
     if(EDIT && EDIT.id && PROFILES.some(p=>p.id===EDIT.id)) Object.assign(EDIT, vals);
-    else{ EDIT={id:'p'+Date.now().toString(36), ...vals}; PROFILES.push(EDIT); }
+    else{ EDIT={...EDIT, ...vals, id:'p'+Date.now().toString(36)}; PROFILES.push(EDIT); }
     PROFILE=EDIT; saveProfiles(); store.set('tarot.current', PROFILE.id);
     $('#screen-profile').hidden=true; showSelect();
     if(audioCtx&&audioCtx.state==='suspended') audioCtx.resume();
@@ -152,13 +152,14 @@ function bindUI(){
   $('#btn-edit-profile').onclick=()=>{ abortDeal(); $('#screen-table').hidden=true; showProfile(); };
 }
 function fillForm(p){
-  $('#p-pseudo').value=p.pseudo||''; $('#p-niv').value=p.niveau||3; $('#p-car').value=p.caractere||3;
+  $('#p-pseudo').value=p.pseudo||''; $('#p-mot').value=p.mot||''; $('#p-niv').value=p.niveau||3; $('#p-car').value=p.caractere||3;
   $('#p-niv-val').textContent=NIV_LABELS[p.niveau||3]; $('#p-car-val').textContent=CAR_LABELS[p.caractere||3];
 }
 function renderProfileChips(){
   const row=$('#profiles-row'); row.innerHTML='';
   PROFILES.forEach(p=>{
     const b=document.createElement('button'); b.className='chip'+(EDIT&&p.id===EDIT.id?' on':''); b.textContent=p.pseudo;
+    if(p.avatar) b.insertAdjacentHTML('afterbegin',faceOf(p)+' ');
     b.onclick=()=>{ EDIT=p; fillForm(p); renderProfileChips(); };
     row.appendChild(b);
   });
